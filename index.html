@@ -171,7 +171,39 @@
   .carta .c1 small{display:block;font-size:.95rem;font-weight:700}
   .carta .c2{top:auto;left:auto;bottom:6px;right:8px;transform:rotate(180deg)}
   .carta .mid{font-size:2.6rem;line-height:1}
-  .fichas{display:flex;justify-content:center;gap:14px;margin:16px 0 6px}
+  .bj-table{background:radial-gradient(120% 90% at 50% 0%,#0f7a4a,#064e3b 70%);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:12px 8px;box-shadow:inset 0 0 30px rgba(0,0,0,.35)}
+  .bj-zone{min-height:140px;text-align:center}
+  .bj-zone + .bj-zone{margin-top:14px}
+  .bj-lbl{font-size:.74rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.8;margin-bottom:6px}
+  .bj-hand{display:flex;justify-content:center;min-height:90px}
+  .bjc{width:60px;height:86px;border-radius:9px;background:#fff;color:#14161f;position:relative;margin-left:-24px;box-shadow:0 5px 12px rgba(0,0,0,.45);font-weight:800;animation:bjIn .35s ease-out both}
+  .bjc:first-child{margin-left:0}
+  .bjc.rojo{color:#c2182b}
+  .bjc .r{position:absolute;top:5px;left:7px;font-size:1rem;line-height:1;text-align:center}
+  .bjc .r small{display:block;font-size:.9rem}
+  .bjc .m{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:2rem}
+  .bjc.dorso{background:repeating-linear-gradient(45deg,#2a3f9a 0 6px,#1d2d70 6px 12px);border:3px solid #fff}
+  .bjc.flipin{animation:bjFlip .45s ease-out both}
+  @keyframes bjIn{from{opacity:0;transform:translateY(-26px) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes bjFlip{from{transform:rotateY(90deg)}to{transform:none}}
+  .bj-total{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:rgba(0,0,0,.42);font-weight:800;font-size:.9rem}
+  .bj-total.bust{background:#d93546;color:#fff}
+  .bj-total.bj{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c00}
+  .bj-bet{text-align:center;font-size:.8rem;opacity:.85;min-height:1.2em;margin-top:6px}
+  .bj-acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+  .bj-hands{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+  .bj-h{padding:6px 8px;border-radius:12px;border:1px solid transparent}
+  .bj-h.act{border-color:var(--gold);background:rgba(255,255,255,.07)}
+  .bj-hl{font-size:.72rem;font-weight:700;opacity:.9;margin-bottom:4px}
+  .bjc.still{animation:none}
+  .bj-hands.multi .bjc{width:46px;height:66px;margin-left:-18px}
+  .bj-hands.multi .bjc:first-child{margin-left:0}
+  .bj-hands.multi .bjc .r{font-size:.82rem;top:4px;left:5px}
+  .bj-hands.multi .bjc .r small{font-size:.74rem}
+  .bj-hands.multi .bjc .m{font-size:1.4rem}
+  .bj-hands.multi .bj-hand{min-height:66px}
+  .bj-hands.multi .bj-total{font-size:.8rem;padding:2px 9px}
+  .fichas{display:flex;justify-content:center;gap:10px;margin:16px 0 6px}
   .fch{width:62px;height:62px;border-radius:50%;border:3px dashed rgba(255,255,255,.85);background:var(--c);color:#fff;font-weight:900;font-size:.95rem;cursor:pointer;touch-action:manipulation;box-shadow:0 5px 0 rgba(0,0,0,.4),inset 0 0 0 5px rgba(0,0,0,.16);transition:transform .08s,box-shadow .08s}
   .fch:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 0 0 5px rgba(0,0,0,.16)}
   .fch:disabled{opacity:.4;cursor:not-allowed;transform:none}
@@ -180,8 +212,8 @@
 
   /* ---------- ruleta: mesa de apuestas múltiples ---------- */
   .rbar{position:sticky;top:60px;z-index:15;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:8px;background:rgba(18,22,43,.98);border-radius:14px;border:1px solid var(--line)}
-  .rbar .fichas{margin:0;gap:8px;flex:none}
-  .rbar .fch{width:46px;height:46px;font-size:.78rem;border-width:2px;box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.16)}
+  .rbar .fichas{margin:0;gap:5px;flex:none}
+  .rbar .fch{width:40px;height:40px;font-size:.68rem;border-width:2px;box-shadow:0 3px 0 rgba(0,0,0,.4),inset 0 0 0 3px rgba(0,0,0,.16)}
   .fch.sel{outline:3px solid var(--gold);outline-offset:2px}
   .rbar .rt{flex:1;min-width:0;text-align:center;color:var(--mut);font-size:.72rem;line-height:1.25}
   .rbar .rt b{display:block;color:var(--gold2);font-size:.95rem}
@@ -281,6 +313,33 @@
   .sw-info th,.sw-info td{padding:4px 6px;text-align:center;border-bottom:1px solid var(--line)}
   .sw-info td:first-child{font-size:1.3rem}
   .sw-info ul{margin:8px 0;padding-left:18px} .sw-info li{margin:4px 0}
+
+
+  /* ---------- efectos de ganancia (monedas, banners) ---------- */
+  #fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90;display:none}
+  .fx-banner{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:14px;border-radius:20px;overflow:hidden;color:#fff;cursor:pointer;user-select:none;-webkit-user-select:none;background:radial-gradient(circle at 50% 45%,rgba(255,196,60,.38),rgba(34,8,66,.9) 72%);animation:fxin .38s cubic-bezier(.2,1.4,.4,1) both}
+  .fx-banner.fx-out{animation:fxout .28s ease-in forwards}
+  .fx-banner.floatbox{position:fixed;inset:auto;z-index:95;pointer-events:none;cursor:default;border:2px solid rgba(255,224,138,.65);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 30px rgba(245,185,66,.35);background:radial-gradient(circle at 50% 30%,rgba(255,196,60,.4),rgba(20,10,50,.92) 75%)}
+  .fx-rays{position:absolute;inset:-60%;background:repeating-conic-gradient(rgba(255,224,138,.20) 0 7deg,transparent 7deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 62%);mask-image:radial-gradient(circle,#000 0,transparent 62%);animation:fxspin 9s linear infinite;pointer-events:none}
+  .fx-banner>*:not(.fx-rays){position:relative}
+  .fx-ic{font-size:2.6rem;line-height:1;animation:fxbob .7s ease-in-out infinite alternate;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+  .fx-banner h3{margin:0;font-size:1.9rem;letter-spacing:.04em;font-weight:900;background:linear-gradient(180deg,#fff7c9,#ffb300);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(120,50,0,.6));animation:fxpulse .55s ease-in-out infinite alternate}
+  .fx-amt{font-size:2.3rem;font-weight:900;color:#ffe08a;text-shadow:0 2px 0 #9a3412,0 0 18px rgba(255,179,0,.8);font-variant-numeric:tabular-nums}
+  .fx-x{font-size:1rem;font-weight:800;color:#ffd3ef}
+  .fx-sub{font-size:.86rem;color:#f3dcff;opacity:.95}
+  .fx-banner.t3 h3{font-size:2.2rem} .fx-banner.t4 h3{font-size:2.5rem;background:linear-gradient(180deg,#fff,#ff7ac8 60%,#ffb300)}
+  .fx-banner.t4 .fx-ic{font-size:3.2rem} .fx-banner.t3 .fx-ic{font-size:3rem}
+  .fx-banner.buy{background:radial-gradient(circle at 50% 45%,rgba(255,122,200,.4),rgba(34,8,66,.92) 72%)}
+  .fx-banner.buy .fx-amt{color:#ffb3bd;text-shadow:0 2px 0 #7f1d1d,0 0 16px rgba(239,74,90,.7);animation:fxdrop 1.1s ease-in both}
+  @keyframes fxin{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:none}}
+  @keyframes fxout{to{opacity:0;transform:scale(1.12)}}
+  @keyframes fxspin{to{transform:rotate(360deg)}}
+  @keyframes fxbob{from{transform:translateY(0) rotate(-6deg)}to{transform:translateY(-7px) rotate(6deg)}}
+  @keyframes fxpulse{from{transform:scale(1)}to{transform:scale(1.07)}}
+  @keyframes fxdrop{0%{transform:translateY(-26px) scale(1.5);opacity:0}30%{opacity:1}55%{transform:translateY(0) scale(1)}100%{transform:translateY(0) scale(1)}}
+  .bal.flash{animation:balflash .9s ease-out}
+  @keyframes balflash{0%{transform:scale(1)}25%{transform:scale(1.18);filter:drop-shadow(0 0 10px #ffd34d)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.fx-rays,.fx-ic,.fx-banner h3{animation:none}}
 
   /* ---------- EL GRAN 7: marca, login ---------- */
   .logo7{width:84px;height:84px;margin:0 auto;border-radius:24px;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#a3122c,#4a0716 70%);border:3px solid var(--gold);box-shadow:0 10px 30px rgba(245,185,66,.35),inset 0 0 16px rgba(0,0,0,.5)}
@@ -428,6 +487,7 @@
     <div class="hud">
       <div class="who"><span class="av" id="av">?</span><span id="nombre">—</span></div>
       <div class="bal">🪙 <span id="saldo">$0</span></div>
+      <button class="icon-btn" id="btn-sonido" aria-label="Sonido" title="Silenciar">🔊</button>
       <button class="icon-btn" id="btn-caja" aria-label="Caja" title="Caja">💰</button>
       <button class="btn small ghost" id="btn-salir">Salir</button>
     </div>
@@ -458,7 +518,7 @@
     <!-- AVIÓN -->
     <section id="avion" class="card">
       <h2>✈️ Avión</h2>
-      <p class="ayuda">Las rondas no se detienen. Tienes 5 segundos para apostar antes de cada despegue; retira antes de que el avión caiga.</p>
+      <p class="ayuda">Las rondas no se detienen. Tienes 5 segundos para apostar antes de cada despegue; retira antes de que el avión caiga. Apuesta de 500 a 4.500. Multiplicador máximo ×50 (muy raro, se cobra solo). Muchas rondas caen temprano: retira a tiempo.</p>
       <canvas id="c-canvas"></canvas>
       <div class="cdbar"><i id="c-bar"></i></div>
       <div id="c-status">Conectando con la ronda…</div>
@@ -478,7 +538,7 @@
       <p class="ayuda">Cruza la carretera paso a paso. Cada carril multiplica tu apuesta, pero un carro puede atropellarte. Apuesta máxima por partida: $5.000.</p>
       <div class="dif" id="p-dif">
         <button data-d="facil"><span class="ic">🌱</span><b>Fácil</b><small>1.er paso ×1,14</small><em>Riesgo bajo</em></button>
-        <button data-d="medio" class="activo"><span class="ic">🔥</span><b>Medio</b><small>1.er paso ×1,49</small><em>Riesgo medio</em></button>
+        <button data-d="medio" class="activo"><span class="ic">🔥</span><b>Medio</b><small>1.er paso ×1,13</small><em>Riesgo medio</em></button>
         <button data-d="dificil"><span class="ic">💀</span><b>Difícil</b><small>1.er paso ×1,90</small><em>Riesgo extremo</em></button>
       </div>
       <canvas id="p-canvas"></canvas>
@@ -511,6 +571,7 @@
 
       <div class="rbar">
         <div class="fichas" id="r-fichas">
+          <button class="fch" data-v="100" style="--c:#8b5cf0">100</button>
           <button class="fch" data-v="500" style="--c:#d93546">500</button>
           <button class="fch" data-v="1000" style="--c:#2f6fd6">1000</button>
           <button class="fch" data-v="2000" style="--c:#1fae6b">2000</button>
@@ -570,6 +631,7 @@
       </div>
       <div class="msg" id="k-msg"></div>
       <div class="fichas" id="k-fichas">
+        <button class="fch" data-v="100" style="--c:#8b5cf0">100</button>
         <button class="fch" data-v="500" style="--c:#d93546">500</button>
         <button class="fch" data-v="1000" style="--c:#2f6fd6">1000</button>
         <button class="fch" data-v="2000" style="--c:#1fae6b">2000</button>
@@ -656,16 +718,37 @@
       <div class="sw-tools"><button class="btn xs ghost" id="pk-turbo">⚡ Turbo: no</button><span class="tiny" style="margin:0">Cada bola cuesta tu apuesta</span></div>
       <details class="sw-info"><summary>Pagos y reglas</summary><div id="pk-info-body"></div></details>
     </section>
+    <!-- BLACKJACK -->
+    <section id="blackjack" class="card" hidden>
+      <h2>♠️ Blackjack</h2>
+      <p class="ayuda">Acércate a 21 sin pasarte y supera al crupier. Ganar paga 1 a 1, Blackjack paga 3 a 2 y el crupier se planta en 17. Apuesta de 1.000 a 10.000.</p>
+      <div class="bj-table" id="bj-table">
+        <div class="bj-zone"><div class="bj-lbl">Crupier</div><div class="bj-hand" id="bj-d"></div><div id="bj-dt"></div></div>
+        <div class="bj-zone"><div class="bj-lbl">Tú</div><div class="bj-hands" id="bj-p"></div></div>
+      </div>
+      <div class="bj-bet" id="bj-bet"></div>
+      <div class="msg" id="bj-msg"></div>
+      <div class="bj-acts">
+        <button class="btn green" id="bj-pedir" disabled>Pedir</button>
+        <button class="btn gold" id="bj-plantar" disabled>Plantarse</button>
+        <button class="btn red" id="bj-doblar" disabled>Doblar</button>
+        <button class="btn" id="bj-dividir" disabled>Dividir</button>
+      </div>
+      <div class="bet-slot" data-id="bj-monto"></div>
+      <div class="acciones"><button class="btn green" id="bj-repartir">Repartir</button></div>
+      <div class="hist" id="bj-hist"></div>
+      <details class="sw-info"><summary>Reglas y pagos</summary><div id="bj-info"></div></details>
+    </section>
     <!-- RETIRO -->
     <section id="retiro" class="card" hidden>
       <h2>🏦 Retiro</h2>
-      <p class="ayuda">Mínimo $10.000 · máximo $100.000. Escribe el monto y tu contraseña de cuenta.</p>
+      <p class="ayuda">Mínimo $20.000 COP · máximo $250.000 COP. Escribe el monto y tu contraseña de cuenta.</p>
       <div class="rt-form">
         <label>Usuario<input id="rt-user" autocomplete="username"></label>
         <label>Contraseña de la cuenta<input type="password" id="rt-pass" autocomplete="current-password"></label>
         <label>Correo<input type="email" id="rt-correo" autocomplete="email"></label>
         <label>Celular<input type="tel" id="rt-cel" autocomplete="tel"></label>
-        <label>Monto a retirar<input type="number" id="rt-monto" inputmode="numeric" min="10000" max="100000" step="500" placeholder="Ej: 25000"></label>
+        <label>Monto a retirar<input type="number" id="rt-monto" inputmode="numeric" min="20000" max="250000" step="500" placeholder="Ej: 25000"></label>
         <label id="rt-llave-wrap" hidden>Llave breve<input id="rt-llave" autocomplete="off"></label>
       </div>
       <div class="acciones"><button class="btn gold" id="rt-sig">Siguiente</button></div>
@@ -697,11 +780,11 @@
 ===================================================== */
 // ▼▼▼ Pega aquí la URL de tu Firebase Realtime Database ▼▼▼
 // Ejemplo: 'https://mi-casino-default-rtdb.firebaseio.com'
-const FIREBASE_URL = 'https://casino-58d5e-default-rtdb.firebaseio.com';
+const FIREBASE_URL = '';
 // ▲▲▲ Si lo dejas vacío, las cuentas se guardan solo en este dispositivo ▲▲▲
 
 const MIN_BET = 100;
-const SALDO_INICIAL = 0;
+const SALDO_INICIAL = 10000;
 const ADMIN_HASH = 1364106173346154;   // huella de la contraseña de admin
 const KEY_USERS = 'casino_users_v2';
 const KEY_SESSION = 'casino_sesion_v2';
@@ -760,6 +843,318 @@ function openModal(node){
 }
 function closeModal(){ clearInterval(admTimer); admTimer = 0; const o = $('overlay'); if (o) o.remove(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* =====================================================
+   SONIDOS (sintetizados con Web Audio: no necesitan archivos)
+   Cada juego tiene su temática: motor y explosión (Avión), boing y bocina (Pollito),
+   bolita y fichas (Ruleta), tic-tic de rueda (Spin), cartas (Local/Visitante),
+   burbujas y dulces (Dulce Bonanza), gemas y bomba (Minas), rebotes (Plinko).
+   El botón 🔊 del encabezado los activa o silencia (se recuerda en el dispositivo).
+===================================================== */
+const Sfx = (() => {
+  let ctx = null, mst = null, bus = null, nbuf = null, eng = null;
+  let muted = store.get('casino_mute') === '1';
+  const last = {};
+  const THR = { peg:30, tick:25, pop:30, gem:40, coin:70, win:250, lose:250, drop:40, chip:40, boing:60, flip:60, card:60 };
+  const N = s => 261.63 * Math.pow(2, s / 12);            // semitonos desde Do central
+  const rnd = (a, b) => a + Math.random() * (b - a);
+
+  function mkBus(){ bus = ctx.createGain(); bus.gain.value = 1; bus.connect(mst); }
+  function ac(){
+    if (!ctx){
+      const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+      try {
+        ctx = new C();
+        mst = ctx.createGain(); mst.gain.value = muted ? 0 : .5;
+        const cp = ctx.createDynamicsCompressor(); mst.connect(cp); cp.connect(ctx.destination);
+        nbuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+        const d = nbuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        mkBus();
+      } catch(e){ ctx = null; return null; }
+    }
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return ctx;
+  }
+  function tone(f, t, d, o){
+    o = o || {};
+    const os = ctx.createOscillator(), g = ctx.createGain(), v = o.v == null ? .2 : o.v;
+    os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+    if (o.to) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + d);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + (o.a || .005));
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    os.connect(g); g.connect(bus); os.start(t); os.stop(t + d + .03);
+  }
+  function noise(t, d, o){
+    o = o || {};
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain(), v = o.v == null ? .25 : o.v;
+    s.buffer = nbuf; s.loop = true;
+    fl.type = o.type || 'lowpass'; fl.frequency.setValueAtTime(o.f || 1000, t);
+    if (o.to) fl.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + d);
+    fl.Q.value = o.q || 1;
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(v, t + (o.a || .005));
+    g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    s.connect(fl); fl.connect(g); g.connect(bus); s.start(t, rnd(0, .5)); s.stop(t + d + .03);
+  }
+  const clack = (t, f, v) => { noise(t, .03, { type:'bandpass', f:f || 2600, q:8, v:v || .3 }); tone((f || 2600) / 2, t, .025, { type:'square', v:.06 }); };
+  // Pitidos decrecientes de una rueda que frena (ruleta, spin): intervalos crecientes
+  function ticks(t, total, d0, r, f){
+    let x = 0, d = d0, i = 0;
+    while (x < total){ clack(t + x, f ? f + (i % 2) * 120 : 0, .22); x += d; d *= r; i++; }
+    return x;
+  }
+
+  const S = {
+    click: t => tone(1400, t, .04, { type:'square', v:.07 }),
+    tick:  t => tone(1000, t, .06, { type:'square', v:.09 }),
+    chip:  t => { noise(t, .05, { type:'highpass', f:3000, v:.22 }); tone(900, t, .06, { type:'triangle', v:.14 }); tone(1300, t + .05, .06, { type:'triangle', v:.1 }); },
+    coin:  t => { tone(1318, t, .08, { type:'square', v:.08 }); tone(1760, t + .07, .35, { type:'square', v:.08 }); tone(2637, t + .07, .3, { v:.05 }); },
+    // Ganancia por niveles (1 pequeña … 4 épica): arpegio ascendente + lluvia de monedas
+    win: (t, tier) => {
+      tier = tier || 1;
+      const sets = { 1:[12,16,19,24], 2:[12,16,19,24,28,31], 3:[12,16,19,24,28,31,36,40], 4:[12,16,19,24,28,31,36,40,43,48] };
+      const ns = sets[tier], st = tier >= 3 ? .075 : .09;
+      ns.forEach((n, i) => { tone(N(n), t + i * st, .28, { type:'triangle', v:.17 }); tone(N(n) * 2, t + i * st, .2, { v:.06 }); });
+      const end = t + ns.length * st;
+      [0, 4, 7, 12].forEach(n => tone(N(n + 12 + (tier >= 3 ? 12 : 0)), end, .7 + tier * .1, { type:'triangle', v:.1 }));
+      for (let k = 0; k < tier * 5; k++) tone(rnd(1800, 3600), t + .1 + k * .07, .09, { type:'square', v:.04 });
+    },
+    // Pérdida: trombón triste (suave = pérdida pequeña)
+    lose: (t, soft) => {
+      const v = soft ? .1 : .2;
+      [[330, 0], [311, .2], [277, .4]].forEach(a => tone(a[0], t + a[1], .22, { type:'triangle', v }));
+      if (!soft) tone(233, t + .6, .6, { type:'triangle', v, to:196 });
+    },
+    boom: t => { noise(t, .9, { f:1800, to:70, v:.55 }); tone(130, t, .8, { to:28, v:.5 }); noise(t, .08, { type:'highpass', f:2000, v:.3 }); },
+    whoosh: (t, d) => noise(t, d || .5, { type:'bandpass', f:250, to:3200, q:2, v:.22, a:.12 }),
+    launch: t => { noise(t, 1, { type:'bandpass', f:180, to:2600, q:1.5, v:.28, a:.2 }); tone(70, t, 1, { type:'sawtooth', to:180, v:.1 }); },
+    // Pollito
+    boing: t => { tone(320, t, .14, { to:760, v:.2 }); tone(760, t + .12, .1, { to:520, v:.1 }); },
+    step:  (t, n) => { const k = Math.min(n || 1, 14); tone(N(7 + k), t, .13, { type:'triangle', v:.17 }); tone(N(19 + k), t + .06, .12, { v:.07 }); },
+    honk:  t => { tone(349, t, .32, { type:'sawtooth', v:.09 }); tone(440, t, .32, { type:'sawtooth', v:.09 }); },
+    splat: t => { noise(t, .28, { f:900, to:180, v:.5 }); tone(220, t, .2, { to:55, v:.35 }); },
+    // Cartas
+    deal:  t => { [0, .11].forEach(x => noise(t + x, .1, { type:'bandpass', f:2000, to:5200, q:1.2, v:.2 })); },
+    card:  t => noise(t, .09, { type:'bandpass', f:2200, to:5200, q:1.2, v:.2 }),
+    flip:  t => { noise(t, .08, { type:'highpass', f:1600, v:.2 }); tone(620, t, .06, { type:'triangle', to:300, v:.1 }); },
+    // Ruleta: bolita girando, rebotes finales
+    rulSpin: t => {
+      S.chip(t);
+      noise(t, 3.4, { type:'bandpass', f:1000, to:300, q:.8, v:.1, a:.4 });
+      ticks(t + .1, 4.75, .055, 1.085, 2400);
+      [4.85, 4.97, 5.06].forEach((x, i) => { clack(t + x, 1500 - i * 250, .35); tone(700 - i * 120, t + x, .08, { type:'triangle', v:.12 }); });
+    },
+    // Spin de multiplicadores: tic-tic de la rueda y "ding" final
+    spinWheel: t => {
+      S.whoosh(t, .6);
+      ticks(t + .05, 4.8, .042, 1.065, 1900);
+      tone(1568, t + 5.05, .5, { type:'triangle', v:.12 });
+    },
+    // Dulce Bonanza
+    pop:   (t, i) => { const f = 480 + (i || 0) * 90; tone(f, t, .11, { to:f * 1.9, v:.16 }); noise(t, .04, { type:'highpass', f:4000, v:.08 }); },
+    candy: (t, i) => { const f = N(12 + Math.min((i || 0) * 2, 14)); tone(f, t, .22, { type:'triangle', v:.15 }); tone(f * 1.5, t + .06, .2, { v:.07 }); tone(f * 2, t + .12, .25, { v:.05 }); },
+    drop:  t => { tone(150, t, .12, { to:60, v:.22 }); noise(t, .06, { f:420, v:.14 }); },
+    sparkle: t => { for (let k = 0; k < 8; k++) tone(rnd(1500, 4200), t + k * .06, .26, { v:.07 }); },
+    bomb:  t => { tone(220, t, .3, { type:'sawtooth', to:70, v:.14 }); noise(t, .3, { f:1200, to:120, v:.35 }); tone(1568, t + .25, .45, { type:'triangle', v:.15 }); tone(2093, t + .32, .45, { type:'triangle', v:.1 }); },
+    fanfare: t => { [[12, 0, .12], [12, .14, .12], [12, .28, .12], [19, .42, .55], [24, .42, .55], [28, .42, .55]].forEach(a => tone(N(a[0]), t + a[1], a[2], { type:'square', v:.07 })); S.sparkle(t + .5); },
+    buy:   t => { S.coin(t); S.coin(t + .12); S.whoosh(t + .1, .6); S.sparkle(t + .3); },
+    // Minas
+    gem:   (t, n) => { const f = Math.min(880 * Math.pow(2, Math.min(n || 0, 18) / 12), 3500); tone(f, t, .3, { v:.17 }); tone(f * 1.5, t + .05, .22, { v:.07 }); noise(t, .03, { type:'highpass', f:6000, v:.08 }); },
+    // Plinko
+    peg:   (t, r) => tone(rnd(700, 950) + (r || 0) * 28, t, .045, { v:.06 }),
+    plinkoDrop: t => { tone(500, t, .08, { to:900, v:.12 }); }
+  };
+
+  return {
+    unlock(){ ac(); },
+    get muted(){ return muted; },
+    toggle(){
+      muted = !muted; store.set('casino_mute', muted ? '1' : '0');
+      if (muted) this.stopEngine();
+      if (ctx) mst.gain.setTargetAtTime(muted ? 0 : .5, ctx.currentTime, .02);
+      else if (!muted) ac();
+      return muted;
+    },
+    // sec = id de la sección: el sonido solo suena si ese juego está en pantalla
+    play(n, sec, a){
+      if (muted || document.hidden || !S[n]) return;
+      if (sec && $(sec) && $(sec).hidden) return;
+      if (!ac()) return;
+      const now = performance.now(), th = THR[n] || 0;
+      if (now - (last[n] || -1e9) < th) return; last[n] = now;
+      try { S[n](ctx.currentTime + .005, a); } catch(e){}
+    },
+    // Ganancia según el multiplicador obtenido
+    winBy(x, sec){
+      const tier = x >= 40 ? 4 : x >= 15 ? 3 : x >= 5 ? 2 : x >= 2 ? 1 : 0;
+      this.play(tier ? 'win' : 'coin', sec, tier);
+    },
+    // Motor del avión: sube de tono con el multiplicador
+    engine(m, on){
+      if (!on || muted || document.hidden){ this.stopEngine(); return; }
+      if (!ac()) return;
+      const t = ctx.currentTime, f = 70 + Math.min(m, 50) * 9;
+      if (!eng){
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+        o1.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 14;
+        fl.type = 'lowpass'; fl.frequency.value = 420; g.gain.value = .0001;
+        o1.connect(fl); o2.connect(fl); fl.connect(g); g.connect(bus); o1.start(); o2.start();
+        g.gain.setTargetAtTime(.07, t, .15);
+        eng = { o1, o2, fl, g };
+      }
+      eng.o1.frequency.setTargetAtTime(f, t, .08); eng.o2.frequency.setTargetAtTime(f * .5, t, .08);
+      eng.fl.frequency.setTargetAtTime(380 + Math.min(m, 50) * 40, t, .08);
+    },
+    stopEngine(){
+      if (!eng) return;
+      const e = eng; eng = null;
+      try { e.g.gain.setTargetAtTime(.0001, ctx.currentTime, .05); setTimeout(() => { try { e.o1.stop(); e.o2.stop(); } catch(x){} }, 300); } catch(x){}
+    },
+    // Corta lo que esté sonando o programado (al cambiar de juego)
+    cut(){
+      this.stopEngine();
+      if (!ctx) return;
+      const b = bus; b.gain.setTargetAtTime(0, ctx.currentTime, .015);
+      setTimeout(() => { try { b.disconnect(); } catch(e){} }, 200);
+      mkBus();
+    }
+  };
+})();
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, () => Sfx.unlock(), { passive:true, once:false }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) Sfx.stopEngine(); });
+
+/* =====================================================
+   EFECTOS DE GANANCIA: lluvia de monedas, confeti y banners con conteo
+   (se usan en Dulce Bonanza —partidas, compra y fin del bono— y en el Avión)
+===================================================== */
+const Fx = (() => {
+  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let cv = null, g = null, parts = [], raf = 0, last = 0, W = 0, H = 0;
+  const EMO = ['🍬','🍭','🍩','🍓','🍇','⭐'], COL = ['#ffe08a','#ff7ac8','#7ad7ff','#9dffb0','#ffffff'];
+  function ensure(){
+    if (!cv){ cv = document.createElement('canvas'); cv.id = 'fx-canvas'; document.body.appendChild(cv); g = cv.getContext('2d'); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth; H = window.innerHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const add = p => { if (parts.length < 280) parts.push(p); };
+  const coin = (x, y, vx, vy) => add({ k:0, x, y, vx, vy, r:7 + Math.random() * 6, rot:Math.random() * 6.28, vr:(Math.random() - .5) * 14, life:2.1 + Math.random() * .9 });
+  const conf = (x, y, vx, vy, emoji) => add({ k:emoji ? 2 : 1, x, y, vx, vy, r:5 + Math.random() * 5, rot:Math.random() * 6.28, vr:(Math.random() - .5) * 10, life:1.9 + Math.random(), c:COL[(Math.random() * COL.length) | 0], e:EMO[(Math.random() * EMO.length) | 0] });
+  function loop(now){
+    const dt = Math.min(.04, (now - last) / 1000 || .016); last = now;
+    g.clearRect(0, 0, W, H);
+    for (let i = parts.length - 1; i >= 0; i--){
+      const p = parts[i];
+      p.vy += 1100 * dt; p.vx *= (1 - .6 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; p.life -= dt;
+      if (p.life <= 0 || p.y > H + 40){ parts.splice(i, 1); continue; }
+      g.globalAlpha = Math.min(1, p.life * 1.5);
+      g.save(); g.translate(p.x, p.y);
+      if (p.k === 0){
+        g.scale(Math.abs(Math.cos(p.rot)) * .85 + .15, 1);
+        g.fillStyle = '#f5b942'; g.beginPath(); g.arc(0, 0, p.r, 0, 7); g.fill();
+        g.strokeStyle = '#fff3c4'; g.lineWidth = 2; g.stroke();
+        g.fillStyle = '#b9770e'; g.font = 'bold ' + (p.r * 1.2) + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 1);
+      } else if (p.k === 1){ g.rotate(p.rot); g.fillStyle = p.c; g.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); }
+      else { g.rotate(p.rot * .3); g.font = (p.r * 2.6) + 'px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(p.e, 0, 0); }
+      g.restore();
+    }
+    g.globalAlpha = 1;
+    if (parts.length) raf = requestAnimationFrame(loop); else { raf = 0; cv.style.display = 'none'; }
+  }
+  function kick(){ cv.style.display = 'block'; if (!raf){ last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function burst(x, y, n, emoji){
+    if (reduce) n = Math.min(n, 6);
+    ensure();
+    for (let i = 0; i < n; i++){
+      const a = -Math.PI / 2 + (Math.random() - .5) * 2.5, v = 260 + Math.random() * 540;
+      if (emoji && i % 2) conf(x, y, Math.cos(a) * v, Math.sin(a) * v, true); else coin(x, y, Math.cos(a) * v, Math.sin(a) * v);
+      if (i % 3 === 0) conf(x, y, Math.cos(a) * v * .8, Math.sin(a) * v * .8, false);
+    }
+    kick();
+  }
+  function burstEl(el, n, emoji){ if (!el) return; const r = el.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * .45, n, emoji); }
+  function rain(n, ms, emoji){
+    if (reduce) return;
+    let k = 0; const step = Math.max(16, ms / n);
+    const t = setInterval(() => {
+      ensure();
+      coin(Math.random() * W, -20, (Math.random() - .5) * 90, 80 + Math.random() * 140);
+      if (emoji && Math.random() < .5) conf(Math.random() * W, -20, (Math.random() - .5) * 90, 60 + Math.random() * 110, true);
+      kick();
+      if (++k >= n) clearInterval(t);
+    }, step);
+  }
+  function clear(){ parts = []; if (cv) cv.style.display = 'none'; document.querySelectorAll('.fx-banner').forEach(e => e.remove()); }
+  const TIERS = [
+    { min:40, t:'WIN ÉPICO',  ic:'👑', ms:4300, coins:80, rain:64, cls:'t4' },
+    { min:15, t:'MEGA WIN',   ic:'💎', ms:3500, coins:56, rain:40, cls:'t3' },
+    { min:5,  t:'BIG WIN',    ic:'🔥', ms:2700, coins:38, rain:20, cls:'t2' },
+    { min:0,  t:'¡GANASTE!',  ic:'🪙', ms:1800, coins:20, rain:0,  cls:'t1' }
+  ];
+  const fnum = x => String(+x.toFixed(2)).replace('.', ',');
+  function place(box, parent, anchor){
+    if (parent){ parent.appendChild(box); return; }
+    box.classList.add('floatbox');
+    const r = anchor ? anchor.getBoundingClientRect() : { left:0, top:70, width:window.innerWidth };
+    const w = Math.min(300, r.width - 24);
+    box.style.width = w + 'px'; box.style.left = (r.left + (r.width - w) / 2) + 'px'; box.style.top = (r.top + 12) + 'px';
+    document.body.appendChild(box);
+  }
+  // Banner de ganancia con conteo. Devuelve una promesa que se resuelve cuando termina.
+  function win(o){
+    const amount = o.amount, bet = o.bet || 1, scale = o.scale || 1;
+    if (!(amount > 0)) return Promise.resolve();
+    const x = amount / bet;
+    const tier = TIERS.find(t => x >= t.min * scale) || TIERS[3];
+    const small = x < 1 * scale && !o.force;
+    const anchorEl = o.anchor || null, parent = o.parent || null;
+    if (small){ Sfx.play('coin'); if (parent) burstEl(parent, 8, o.emoji); else burstEl(anchorEl, 8, false); return Promise.resolve(); }
+    const k = (o.turbo ? .55 : 1), ms = tier.ms * k;
+    Sfx.play('win', null, +tier.cls.slice(1));
+    const box = document.createElement('div'); box.className = 'fx-banner ' + tier.cls;
+    box.innerHTML = '<div class="fx-rays"></div><div class="fx-ic">' + tier.ic + '</div><h3>' + tier.t + '</h3><div class="fx-amt">' + fmt(0) + '</div><div class="fx-x">×' + fnum(x) + (o.sub ? '' : ' tu apuesta') + '</div>' + (o.sub ? '<div class="fx-sub">' + o.sub + '</div>' : '');
+    place(box, parent, anchorEl);
+    const amtEl = box.querySelector('.fx-amt');
+    const cx = () => { const r = box.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height * .5]; };
+    const c = cx(); burst(c[0], c[1], Math.round(tier.coins * (o.turbo ? .6 : 1)), !!o.emoji);
+    if (tier.rain) rain(Math.round(tier.rain * (o.turbo ? .6 : 1)), ms * .75, !!o.emoji);
+    const bal = document.querySelector('.bal'); if (bal){ bal.classList.remove('flash'); void bal.offsetWidth; bal.classList.add('flash'); }
+    return new Promise(res => {
+      const t0 = performance.now(), dur = Math.min(1500, ms * .6);
+      let done = false;
+      const tick = now => {
+        if (done) return;
+        const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        amtEl.textContent = fmt(amount * e);
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      const end = () => {
+        if (done) return; done = true; amtEl.textContent = fmt(amount);
+        box.classList.add('fx-out'); setTimeout(() => { box.remove(); res(); }, 260);
+      };
+      if (parent){ box.addEventListener('click', () => { amtEl.textContent = fmt(amount); setTimeout(end, 0); }); }
+      setTimeout(() => { amtEl.textContent = fmt(amount); }, dur);
+      setTimeout(end, ms);
+    });
+  }
+  // Animación de compra de bono: se descuenta el costo y llueven dulces.
+  function buy(o){
+    const box = document.createElement('div'); box.className = 'fx-banner buy';
+    box.innerHTML = '<div class="fx-rays"></div><div class="fx-ic">🎁</div><h3>¡BONO COMPRADO!</h3><div class="fx-amt">-' + fmt(o.cost) + '</div><div class="fx-sub">Prepárate: tiradas gratis con 💣 multiplicadores</div>';
+    place(box, o.parent, null);
+    const r = box.getBoundingClientRect();
+    Sfx.play('buy');
+    burst(r.left + r.width / 2, r.top + r.height * .5, o.turbo ? 18 : 34, true);
+    if (!o.turbo) rain(26, 1300, true);
+    const ms = o.turbo ? 1000 : 2000;
+    return new Promise(res => { let d = false; const end = () => { if (d) return; d = true; box.classList.add('fx-out'); setTimeout(() => { box.remove(); res(); }, 260); }; box.addEventListener('click', end); setTimeout(end, ms); });
+  }
+  return { burst, burstEl, rain, win, buy, clear };
+})();
+
 
 /* =====================================================
    BASE DE DATOS (Firebase por REST, o local si no hay URL)
@@ -1111,7 +1506,7 @@ async function onAdminClick(e){
 document.querySelectorAll('.bet-slot').forEach(s => {
   const id = s.dataset.id;
   s.outerHTML = '<div class="bet"><label for="' + id + '">Apuesta (mínimo ' + fmt(MIN_BET) + ')</label><div class="betrow">' +
-    '<input id="' + id + '" type="number" inputmode="numeric" value="500" min="' + MIN_BET + '" step="100">' +
+    '<input id="' + id + '" type="number" inputmode="numeric" value="' + MIN_BET + '" min="' + MIN_BET + '" step="100">' +
     '<button type="button" class="chipbtn" data-bet="' + id + '" data-a="min">Mín</button>' +
     '<button type="button" class="chipbtn" data-bet="' + id + '" data-a="half">½</button>' +
     '<button type="button" class="chipbtn" data-bet="' + id + '" data-a="dbl">2×</button>' +
@@ -1127,6 +1522,9 @@ document.addEventListener('click', e => {
     case 'dbl': v = v * 2; break;
     case 'max': v = Math.max(MIN_BET, Math.floor(getSaldo())); break;
   }
+  if (b.dataset.bet === 'mn-monto') v = Math.min(v, MN_MAX_BET);
+  if (b.dataset.bet === 'bj-monto') v = Math.min(Math.max(v, BJ_MIN_BET), BJ_MAX_BET);
+  if (b.dataset.bet === 'c-monto') v = Math.min(Math.max(v, CR_MIN_BET), CR_MAX_BET);
   inp.value = v;
 });
 function leerApuesta(id){
@@ -1144,7 +1542,8 @@ function bloquearApuesta(id, bloq){
    NAVEGACIÓN
 ===================================================== */
 function mostrar(id){
-  ['lobby','avion','pollo','ruleta','spin','cartas','dulce','minas','plinko','retiro'].forEach(s => $(s).hidden = s !== id);
+  Sfx.cut();
+  ['lobby','avion','pollo','ruleta','spin','cartas','dulce','minas','plinko','blackjack','retiro'].forEach(s => $(s).hidden = s !== id);
   $('gnav').hidden = id === 'lobby';
   document.querySelectorAll('#gpills button').forEach(b => { const on = b.dataset.g === id; b.classList.toggle('activo', on); if (on) b.scrollIntoView({ inline: 'center', block: 'nearest' }); });
   if (id === 'avion') ajustarCanvas();
@@ -1159,6 +1558,13 @@ function mostrar(id){
    JUEGO 1 · AVIÓN (rondas continuas)
 ===================================================== */
 const CR_ESPERA = 5000;                 // 5 s de cuenta regresiva entre rondas
+const CR_RTP = 0.93;                // retorno base (con caídas tempranas y la curva CR_K el retorno real al jugador baja a ≈ 75-84 %)
+const CR_MAX = 50;                  // multiplicador máximo: al llegar, se cobra solo (muy raro)
+const CR_X50 = 0.0005;              // probabilidad de que una ronda llegue al ×50 (0,05 %: 1 de cada 2.000)
+const CR_SOFT = 15;                 // techo de las rondas normales
+const CR_K = 1.1;                   // >1 achica los multiplicadores altos (1 = curva estándar)
+const CR_BUST = 0.06;               // probabilidad de caída temprana (entre ×1.00 y ×1.12)
+const CR_MIN_BET = 500, CR_MAX_BET = 4500;   // apuesta mínima y máxima del avión
 const cv = $('c-canvas'), cx = cv.getContext('2d');
 let cr = null, crHist = [], crTimer = 0, crRaf = 0;
 const multCrash = t => Math.exp(0.12 * t);
@@ -1181,21 +1587,41 @@ function crFrame(){
 function crTick(){
   if (!cr) return;
   const now = performance.now(), el = now - cr.t0;
-  if (cr.fase === 'espera'){ if (el >= CR_ESPERA) crDespegar(now); }
+  if (cr.fase === 'espera'){
+    if (cr.bet > 0){ const sg = Math.ceil((CR_ESPERA - el) / 1000); if (sg !== cr.sg){ cr.sg = sg; if (sg >= 1 && sg <= 3) Sfx.play('tick', 'avion'); } }
+    if (el >= CR_ESPERA) crDespegar(now);
+  }
   else {
     const t = el / 1000, m = multCrash(t);
     cr.t = t; cr.m = Math.min(m, cr.crash);
-    if (m >= cr.crash) crAterrizar(now);
+    Sfx.engine(cr.m, cr.bet > 0 && !cr.cobrado && !$('avion').hidden);
+    if (m >= cr.crash){
+      if (cr.crash >= CR_MAX && cr.bet > 0 && !cr.cobrado){ cr.m = CR_MAX; crRetirar(true); }
+      crAterrizar(now);
+    }
   }
   crUI();
 }
+// Punto de caída: distribución 'crash' estándar (RTP fijo para cualquier retiro ≤ tope) con RNG de 53 bits.
+// Los multiplicadores altos son raros y todo lo que pasaría del tope se queda en ×CR_MAX.
+function crGenerar(){
+  if (swRand() < CR_X50) return CR_MAX;                 // ×50: casi nunca
+  if (swRand() < CR_BUST) return 1 + swRand() * 0.12;   // caída temprana al azar
+  const u = swRand();
+  let x = Math.max(1, Math.pow(CR_RTP / (1 - u), 1 / CR_K));
+  if (x > CR_SOFT) x = CR_SOFT * (0.6 + swRand() * 0.4);  // lo muy alto se reparte entre ×9 y ×15
+  return x;
+}
 function crDespegar(now){
   cr.fase = 'vuelo'; cr.t0 = now; cr.t = 0; cr.m = 1; cr.caido = false; cr.cobrado = false;
-  cr.crash = Math.min(1000, Math.max(1, 0.97 / (1 - swRand())));
+  cr.crash = crGenerar();
+  if (cr.bet > 0) Sfx.play('launch', 'avion');
   if (cr.bet > 0) $('c-msg').innerHTML = '<span class="ok">¡Despegó! Retira antes de que caiga.</span>';
   else $('c-msg').innerHTML = '';
 }
 function crAterrizar(now){
+  Sfx.stopEngine();
+  if (cr.bet > 0 && !cr.cobrado){ Sfx.play('boom', 'avion'); setTimeout(() => Sfx.play('lose', 'avion'), 450); }
   const c = cr.crash;
   let msg;
   if (cr.bet > 0 && cr.cobrado) msg = '<span class="ok">✅ Retiraste en ' + cr.cobM.toFixed(2) + 'x · ganaste ' + fmt(Math.round(cr.bet * cr.cobM) - cr.bet) + '</span> <span class="bad">· cayó en ' + c.toFixed(2) + 'x</span>';
@@ -1211,16 +1637,20 @@ function crApostar(){
   if (!cr || cr.fase !== 'espera' || cr.bet > 0) return;
   if (CR_ESPERA - (performance.now() - cr.t0) < 150){ toast('La ronda ya va a despegar', 'bad'); return; }
   const monto = leerApuesta('c-monto'); if (monto === null) return;
-  cr.bet = monto; cambiarSaldo(-monto);
+  if (monto < CR_MIN_BET){ toast('La apuesta mínima en el Avión es ' + fmt(CR_MIN_BET), 'bad'); return; }
+  if (monto > CR_MAX_BET){ toast('La apuesta máxima en el Avión es ' + fmt(CR_MAX_BET), 'bad'); return; }
+  cr.bet = monto; cambiarSaldo(-monto); Sfx.play('chip', 'avion');
   $('c-msg').innerHTML = '<span class="ok">Apuesta de ' + fmt(monto) + ' lista ✔</span>';
   crUI();
 }
-function crRetirar(){
+function crRetirar(auto){
   if (!cr || cr.fase !== 'vuelo' || cr.bet <= 0 || cr.cobrado) return;
   const m = cr.m, pago = Math.round(cr.bet * m);
   cr.cobrado = true; cr.cobM = m; cr.cobT = cr.t;
+  Sfx.stopEngine();
   cambiarSaldo(pago);
   $('c-msg').innerHTML = '<span class="ok">✅ Retiraste en ' + m.toFixed(2) + 'x · +' + fmt(pago - cr.bet) + '</span>';
+  Fx.win({ amount: pago, bet: cr.bet, anchor: cv, scale: .4, force: true, sub: (auto === true ? '¡Tope ×' + CR_MAX + ' alcanzado!' : 'Retiraste en ' + m.toFixed(2) + 'x') + ' · +' + fmt(pago - cr.bet) });
   crUI();
 }
 function crUI(){
@@ -1312,6 +1742,11 @@ function dibujarCrash(){
   }
 }
 $('c-apostar').addEventListener('click', crApostar);
+{
+  const ci = $('c-monto'); ci.min = CR_MIN_BET; ci.max = CR_MAX_BET; ci.value = CR_MIN_BET;
+  const cl = document.querySelector('label[for="c-monto"]'); if (cl) cl.textContent = 'Apuesta (mínimo ' + fmt(CR_MIN_BET) + ' · máximo ' + fmt(CR_MAX_BET) + ')';
+  ci.addEventListener('input', () => { if (+ci.value > CR_MAX_BET) ci.value = CR_MAX_BET; });
+}
 $('c-ir').addEventListener('click', crRetirar);
 
 /* =====================================================
@@ -1319,17 +1754,20 @@ $('c-ir').addEventListener('click', crRetirar);
 ===================================================== */
 const META = 10, ROWS = META + 2;
 const POLLO = {
-  facil:   { vive:.85, vel:[70,115] },
-  medio:   { vive:.65, max:50.64,  vel:[105,170] },
+  facil:   { vive:.85, viveIni:[.74,.76,.78,.80,.82,.83,.83,.83,.83,.83], bajo:[.92,.93,.94,.95,.96], vel:[70,115] },   // bajo: recorte de los primeros 5 multiplicadores (-8 %, -7 %, -6 %, -5 %, -4 %)
+  medio:   { vive:.65, max:50.64, f:.765, vel:[105,170] },   // f: multiplicador -15 % y otro -10 % (0,85 × 0,9)
   dificil: { vive:.51, max:250.49, vel:[160,250] }
 };
 // Multiplicador tras s pasos = 0,97 / vive^s  → la casa conserva ventaja en cada paso. Tope: ×1000 (se cobra solo).
 const POLLO_MAXM = 1000;
+// Probabilidad de sobrevivir el paso s: en fácil, cada paso atropella más que 'vive' (sobre todo los de abajo, viveIni); 'vive' solo fija los multiplicadores.
+const polloVive = (dif, s) => { const c = POLLO[dif]; return (c.viveIni && s >= 1 && s <= c.viveIni.length) ? c.viveIni[s - 1] : c.vive; };
 const POLLO_MAX_BET = 5000;        // apuesta máxima por partida
 // Fácil: 0,97 / vive^s. Medio y difícil: crecen parejo hasta su multiplicador máximo (paso 10).
 const polloMult = (dif, s) => {
   const c = POLLO[dif];
-  const m = c.max ? Math.pow(c.max, s / META) : 0.97 / Math.pow(c.vive, s);
+  const bj = (c.bajo && s >= 1 && s <= c.bajo.length) ? c.bajo[s - 1] : 1;
+  const m = c.max ? Math.pow(c.max, s / META) * (c.f || 1) : bj * 0.97 / Math.pow(c.vive, s);
   return Math.min(POLLO_MAXM, Math.round(m * 100) / 100);
 };
 const CAR_COLORS = ['#e63946','#f4a261','#2a9df4','#ffd166','#8e6cf0','#2ec4b6','#f15bb5','#9aa5b8'];
@@ -1515,11 +1953,14 @@ function spawnHitter(row){
 }
 function iniciarSalto(){
   P.hop = { from: P.row, to: po.target, t: 0 }; po.fase = 'saltando';
+  Sfx.play('boing', 'pollo');
+  if (!po.surv) setTimeout(() => Sfx.play('honk', 'pollo'), 120);
   if (!po.surv) spawnHitter(po.target);
 }
 function aterrizar(){
   if (po.surv){
     po.pasos++; po.mult = polloMult(po.dif, po.pasos); po.fase = 'listo';
+    Sfx.play('step', 'pollo', po.pasos);
     polloUI();
     if (po.pasos >= META || po.mult >= POLLO_MAXM) polloCobrar(true);
     else $('p-msg').innerHTML = '<span class="ok">¡Cruzaste! Sigue o cobra.</span>';
@@ -1527,6 +1968,7 @@ function aterrizar(){
 }
 function atropellar(){
   po.fase = 'muerto'; po.activo = false; P.dead = true; P.shake = .45;
+  Sfx.play('splat', 'pollo'); setTimeout(() => Sfx.play('lose', 'pollo'), 350);
   const cxp = P.W / 2, cy = P.H - (P.row + .5) * P.rh;
   for (let i = 0; i < 18; i++) P.parts.push({ x: cxp, y: cy, vx: (Math.random() - .5) * 320, vy: -Math.random() * 260 - 40, rot: Math.random() * 6, vr: (Math.random() - .5) * 12, life: 1.2 });
   $('p-msg').innerHTML = '<span class="bad">🚗 ¡Te atropellaron! Perdiste ' + fmt(po.bet) + '</span>';
@@ -1613,14 +2055,14 @@ function polloIniciar(){
   if (po.activo) return;
   const monto = leerApuesta('p-monto'); if (monto === null) return;
   if (monto > POLLO_MAX_BET){ toast('La apuesta máxima en el Pollito es ' + fmt(POLLO_MAX_BET) + ' por partida', 'bad'); return; }
-  cambiarSaldo(-monto);
+  cambiarSaldo(-monto); Sfx.play('chip', 'pollo');
   po = { activo:true, fase:'listo', bet:monto, mult:1, pasos:0, dif:po.dif, surv:true, target:0 };
   P.row = 0; P.hop = null; P.dead = false; P.parts = []; P.shake = 0;
   $('p-msg').textContent = ''; polloUI();
 }
 function polloAvanzar(){
   if (po.fase !== 'listo' || !po.activo) return;
-  po.surv = swRand() < POLLO[po.dif].vive;
+  po.surv = swRand() < polloVive(po.dif, po.pasos + 1);
   po.target = po.pasos + 1; po.fase = 'preparando';
   const l = P.lanes[po.target]; l.boost = laneShift(l, P.W / 2);
   $('p-msg').textContent = ''; polloBtns();
@@ -1629,6 +2071,7 @@ function polloCobrar(auto){
   if (!po.activo) return;
   if (!auto && (po.fase !== 'listo' || po.pasos < 1)) return;
   const pago = Math.round(po.bet * po.mult); cambiarSaldo(pago);
+  Sfx.winBy(po.mult, 'pollo');
   po.activo = false; po.fase = 'fin';
   $('p-msg').innerHTML = '<span class="ok">' + (auto ? '🏁 ¡Llegaste al otro lado! ' : '') + 'Cobraste ' + fmt(pago) + ' (ganancia ' + fmt(pago - po.bet) + ')</span>';
   polloUI();
@@ -1663,7 +2106,7 @@ function rDef(k){                       // "n17" = número exacto; el resto sale
   if (/^n\d+$/.test(k)){ const x = +k.slice(1); return { n:'Número ' + x, m:36, f:n => n === x }; }
   return APUESTAS[k];
 }
-let rulGirando = false, rulHist = [], rRot = 0, bRot = 0, ruedaOk = false, rApuestas = {}, rOrden = [], rFicha = 500;
+let rulGirando = false, rulHist = [], rRot = 0, bRot = 0, ruedaOk = false, rApuestas = {}, rOrden = [], rFicha = 100;
 
 function dibujarRueda(){
   if (ruedaOk) return; ruedaOk = true;
@@ -1731,7 +2174,7 @@ $('ruleta').addEventListener('click', e => {
   const b = e.target.closest('.bt[data-k]'); if (!b) return;
   if (rTotal() + rFicha > getSaldo()){ toast('Saldo insuficiente. Pídele más al administrador.', 'bad'); return; }
   const k = b.dataset.k;
-  rApuestas[k] = (rApuestas[k] || 0) + rFicha; rOrden.push({ k, v: rFicha });
+  rApuestas[k] = (rApuestas[k] || 0) + rFicha; rOrden.push({ k, v: rFicha }); Sfx.play('chip', 'ruleta');
   rMarcasOff(); rUI();
 });
 $('r-undo').addEventListener('click', () => {
@@ -1741,6 +2184,43 @@ $('r-undo').addEventListener('click', () => {
 });
 $('r-clear').addEventListener('click', () => { if (rulGirando) return; rApuestas = {}; rOrden = []; rMarcasOff(); rUI(); });
 
+// RNG de la ruleta v3 (más bits): cada giro toma 2048 bits de crypto.getRandomValues (64 palabras de 32 bits)
+// y arma 8 flujos sfc32 independientes (1024 bits de estado en total, cada uno mezclado con el reloj y con swRand),
+// más 4 lecturas directas de crypto y 4 de swRand (53 bits cada una). Se generan 16 números independientes
+// del 0 al 36, cada uno sin sesgo (muestreo por rechazo), con descartes aleatorios entre cada uno.
+// El resultado es la suma de todos módulo 37: si una sola fuente es uniforme, el resultado también lo es.
+function rulSfc(w){
+  let a = w[0] >>> 0, b = w[1] >>> 0, c = w[2] >>> 0, d = w[3] >>> 0;
+  const next = () => {
+    let t = (a + b) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11);
+    d = (d + 1) | 0; t = (t + d) | 0; c = (c + t) | 0; return t >>> 0;
+  };
+  for (let i = 0; i < 128; i++) next();
+  return next;
+}
+function rulNumero(){
+  const w = new Uint32Array(64);
+  try { crypto.getRandomValues(w); } catch(e){ for (let i = 0; i < 64; i++) w[i] = Math.floor(Math.random() * 4294967296); }
+  const t = (Date.now() ^ ((performance.now() * 1000) | 0)) >>> 0;
+  const flujos = [];
+  for (let k = 0; k < 8; k++){
+    flujos.push(rulSfc([
+      w[k * 4] ^ Math.imul(t + k, 0x9E3779B1),
+      w[k * 4 + 1] ^ Math.floor(swRand() * 4294967296),
+      w[k * 4 + 2] ^ w[32 + k],
+      w[k * 4 + 3] ^ w[40 + k]
+    ]));
+  }
+  const lim = (n, f) => { const max = 4294967296 - (4294967296 % n); let v; do { v = f(); } while (v >= max); return v % n; };
+  const fuentes = flujos.slice();
+  for (let k = 0; k < 4; k++){
+    fuentes.push(() => { const x = new Uint32Array(1); try { crypto.getRandomValues(x); } catch(e){ x[0] = Math.floor(Math.random() * 4294967296); } return x[0]; });
+    fuentes.push(() => Math.floor(swRand() * 4294967296));
+  }
+  let suma = 0;
+  fuentes.forEach(f => { for (let q = lim(13, flujos[0]) + 3; q > 0; q--) flujos[0](); suma += lim(37, f); });
+  return suma % 37;
+}
 function rulGirar(){
   if (rulGirando) return;
   const total = rTotal();
@@ -1748,9 +2228,10 @@ function rulGirar(){
   if (total > getSaldo()){ toast('Saldo insuficiente. Quita algunas fichas.', 'bad'); return; }
   cambiarSaldo(-total);
   rulGirando = true; rMarcasOff(); rUI();
+  Sfx.play('rulSpin', 'ruleta');
   $('r-res').textContent = '…'; $('r-msg').textContent = 'Girando...';
-  const res = Math.floor(swRand() * 37), i = ORDEN.indexOf(res), seg = 360 / 37;
-  const desired = (((-(i + .5) * seg + (Math.random() - .5) * seg * .5) % 360) + 360) % 360;
+  const res = rulNumero(), i = ORDEN.indexOf(res), seg = 360 / 37;
+  const desired = (((-(i + .5) * seg + (swRand() - .5) * seg * .5) % 360) + 360) % 360;
   const cur = ((rRot % 360) + 360) % 360;
   rRot += 360 * 6 + ((desired - cur + 360) % 360);
   bRot -= 360 * 9;
@@ -1771,6 +2252,7 @@ function rulGirar(){
     const nb = document.querySelector('#ruleta .bt[data-k="n' + res + '"]'); if (nb) nb.classList.add('salio');
     if (pagoTot > 0) cambiarSaldo(pagoTot);
     const neto = pagoTot - total; let msg;
+    if (neto > 0) Sfx.winBy(pagoTot / total, 'ruleta'); else if (pagoTot > 0 && neto === 0) Sfx.play('coin', 'ruleta'); else Sfx.play('lose', 'ruleta', pagoTot > 0);
     if (neto > 0) msg = '<span class="ok">¡Ganaste ' + fmt(neto) + '!</span>';
     else if (pagoTot > 0 && neto === 0) msg = 'Recuperas tu apuesta (' + fmt(pagoTot) + ')';
     else if (pagoTot > 0) msg = '<span class="bad">Cobraste ' + fmt(pagoTot) + ' · pierdes ' + fmt(-neto) + '</span>';
@@ -1794,15 +2276,16 @@ $('r-girar').addEventListener('click', rulGirar);
 ===================================================== */
 // ▼▼▼ Casillas del premio: m = multiplicador, p = probabilidad (%) ▼▼▼
 // Puedes editar estos valores. El programa suma los "p" y sortea según ellos.
+// Retorno al jugador ≈ 92,5 % (ventaja de la casa ≈ 7,5 %): suma de m × p / suma de p.
 const SPIN_CASILLAS = [
-  { m: 0,   p: 18 },   // Casilla 1
+  { m: 0,   p: 19 },   // Casilla 1
   { m: 0.5, p: 15 },   // Casilla 2
   { m: 1,   p: 12 },   // Casilla 3
   { m: 2,   p: 9  },   // Casilla 4
-  { m: 3,   p: 7  },   // Casilla 5
-  { m: 5,   p: 5  },   // Casilla 6
-  { m: 10,  p: 2  },   // Casilla 7
-  { m: 0,   p: 18 },   // Casilla 8
+  { m: 3,   p: 6  },   // Casilla 5
+  { m: 5,   p: 4  },   // Casilla 6
+  { m: 10,  p: 1  },   // Casilla 7
+  { m: 0,   p: 20 },   // Casilla 8
   { m: 0.5, p: 7  },   // Casilla 9
   { m: 0.5, p: 7  }    // Casilla 10
 ];
@@ -1862,6 +2345,7 @@ function spinGirar(){
   if (spinGirando) return;
   const monto = leerApuesta('s-monto'); if (monto === null) return;
   cambiarSaldo(-monto);
+  Sfx.play('spinWheel', 'spin');
   spinGirando = true; $('s-girar').disabled = true; bloquearApuesta('s-monto', true);
   $('s-res').textContent = '…'; $('s-msg').textContent = 'Girando...';
   const ci = spinElegir(), pos = SPIN_ORDEN.indexOf(ci), seg = 360 / SPIN_N;
@@ -1872,6 +2356,7 @@ function spinGirar(){
   setTimeout(() => {
     const k = SPIN_CASILLAS[ci], pago = Math.round(monto * k.m);
     if (pago > 0) cambiarSaldo(pago);
+    if (k.m > 1) Sfx.winBy(k.m, 'spin'); else if (k.m === 1) Sfx.play('coin', 'spin'); else Sfx.play('lose', 'spin', k.m > 0);
     const cls = k.m > 1 ? 'ok' : k.m < 1 ? 'bad' : '';
     $('s-res').innerHTML = '<span class="' + cls + '">' + fmtM(k.m) + '</span>';
     if (k.m > 1) $('s-msg').innerHTML = '<span class="ok">¡Ganaste ' + fmt(pago - monto) + '!</span>';
@@ -1893,7 +2378,7 @@ $('s-girar').addEventListener('click', spinGirar);
 ===================================================== */
 const K_MAX = 6000;                 // límite de apuesta por ronda
 const K_PAGA = { local: 2, visitante: 2, empate: 3 };   // total devuelto por ficha ganadora
-const K_FICHAS = { 500:'#d93546', 1000:'#2f6fd6', 2000:'#1fae6b' };
+const K_FICHAS = { 100:'#8b5cf0', 500:'#d93546', 1000:'#2f6fd6', 2000:'#1fae6b' };
 const K_RANGOS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const K_PALOS = ['♠','♥','♦','♣'];
 let kFichas = [], kLado = null, kJugando = false, kHist = [], kVolteadas = false, kRonda = 0;
@@ -1922,7 +2407,7 @@ function kPonerFicha(v){
   if (!kLado){ toast('Elige primero Local, Visitante o Empate', 'bad'); return; }
   if (kTotal() + v > K_MAX){ toast('El límite de apuesta es ' + fmt(K_MAX), 'bad'); return; }
   if (kTotal() + v > getSaldo()){ toast('Saldo insuficiente. Pídele más al administrador.', 'bad'); return; }
-  kFichas.push(v); kUI();
+  kFichas.push(v); Sfx.play('chip', 'cartas'); kUI();
 }
 function kCartaHTML(c){
   const r = K_RANGOS[c[0]], p = K_PALOS[c[1]];
@@ -1935,6 +2420,7 @@ function kRepartir(){
   if (monto < MIN_BET){ toast('La apuesta mínima es ' + fmt(MIN_BET), 'bad'); return; }
   if (monto > getSaldo()){ toast('Saldo insuficiente. Pídele más al administrador.', 'bad'); return; }
   cambiarSaldo(-monto);
+  Sfx.play('deal', 'cartas');
   kJugando = true; const ronda = ++kRonda;
   // dos cartas distintas de una baraja de 52
   const i1 = Math.floor(swRand() * 52); let i2 = Math.floor(swRand() * 51); if (i2 >= i1) i2++;   // RNG criptográfico
@@ -1949,9 +2435,9 @@ function kRepartir(){
     [['local', cL], ['visitante', cV]].forEach(x => {
       const f = $('k-f-' + x[0]); f.innerHTML = kCartaHTML(x[1]); f.classList.toggle('rojo', x[1][1] === 1 || x[1][1] === 2);
     });
-    $('k-c-local').classList.add('flip'); kVolteadas = true;
+    $('k-c-local').classList.add('flip'); kVolteadas = true; Sfx.play('flip', 'cartas');
   }, t0);
-  setTimeout(() => { if (vivo()) $('k-c-visitante').classList.add('flip'); }, t0 + 800);
+  setTimeout(() => { if (vivo()){ $('k-c-visitante').classList.add('flip'); Sfx.play('flip', 'cartas'); } }, t0 + 800);
   setTimeout(() => {
     if (!vivo()) return;
     let msg;
@@ -1959,8 +2445,10 @@ function kRepartir(){
     else { $('k-' + res).classList.add('gana'); $('k-' + (res === 'local' ? 'visitante' : 'local')).classList.add('pierde'); $('k-empate').classList.add('pierde'); }
     if (res === lado){
       const pago = monto * K_PAGA[res]; cambiarSaldo(pago);
+      Sfx.winBy(res === 'empate' ? 5 : 2, 'cartas');
       msg = '<span class="ok">' + (res === 'empate' ? '¡Empate! Pagó ×3. ' : '¡Ganó ' + kNombre(res) + '! ') + 'Ganaste ' + fmt(pago - monto) + '</span>';
     } else {
+      Sfx.play('lose', 'cartas');
       msg = '<span class="bad">' + (res === 'empate' ? 'Salió empate y no apostaste a Empate.' : 'Ganó ' + kNombre(res) + '.') + ' Perdiste ' + fmt(monto) + '</span>';
     }
     $('k-msg').innerHTML = msg;
@@ -1987,7 +2475,9 @@ $('k-repartir').addEventListener('click', kRepartir);
 /* =====================================================
    JUEGO 6 · DULCE BONANZA (slot 6×5, pagos por cantidad, cascadas)
    Reglas de casino: RNG criptográfico + matemática con ventaja de la casa.
-   RTP teórico 96,51 % (≈3,49 % a favor de la casa), tanto jugando normal como comprando el bono.
+   RTP ≈ 95,4 % (≈4,6 % a favor de la casa), tanto jugando normal como comprando el bono
+   (verificado por simulación Monte Carlo). Las bombas solo cuentan si la tirada tiene premio;
+   por eso aparecen más seguido (PBOMB) para mantener el mismo RTP.
 ===================================================== */
 const SWE = (function(){
   const ROWS = 5, COLS = 6, N = 30;
@@ -1995,13 +2485,13 @@ const SWE = (function(){
   const MULTS = [2, 5, 10, 20, 50];
   // pagos (× apuesta) para 8-9 / 10-11 / 12+ iguales
   const PAYS = [
-    [10, 25, 50], [2.5, 10, 25], [2, 5, 15], [1.5, 2, 12], [1, 1.5, 10],
-    [0.8, 1.2, 8], [0.5, 1, 5], [0.4, 0.9, 4], [0.25, 0.75, 2]
+    [25, 60, 150], [7, 25, 75], [5, 14, 45], [4, 6, 30], [3, 4, 25],
+    [2.4, 3.5, 20], [1.5, 2.5, 15], [1.2, 2, 10], [0.8, 1.5, 6]
   ];
   const CFG = {
-    W: [4,6,8,10,14,18,22.52,27.48,33.48],               // pesos por símbolo (dulces/frutas)
-    WS: 1.8,               // peso scatter
-    PBOMB: 0.00643,            // prob. por casilla de que caiga bomba (solo en bono)
+    W: [5,7,9,11,12,14,16,18,20],               // pesos por símbolo (más parejos = menos combinaciones ganadoras)
+    WS: 1.7233,               // peso scatter
+    PBOMB: 0.0192,               // prob. por casilla de que caiga bomba (solo en bono)
     BW: [50,25,14,7,4],             // pesos de las bombas ×2 ×5 ×10 ×20 ×50
     SPINS: 10, RETRIG: 5, TRIG_BASE: 4, TRIG_FS: 3,
     SCAT_PAY: { 4: 3, 5: 5, 6: 100 },
@@ -2091,7 +2581,8 @@ const SWE = (function(){
   function bonoTirada(st, keepSteps){
     const r = spin(true, keepSteps);
     st.left--; st.done++;
-    st.M += r.bombSum;
+    r.gana = r.baseWin > 0;
+    if (r.gana) st.M += r.bombSum;     // la bomba solo se obtiene si en esa tirada hubo una jugada ganadora
     const mult = Math.max(1, st.M);
     let pay = r.baseWin * mult + r.scatPay;
     r.mult = mult; r.retrig = false;
@@ -2115,14 +2606,31 @@ const SWE = (function(){
 const SW_BUY = 100;                // la compra de bono cuesta 100× la apuesta
 const SW_MAX_BET = 20000;          // apuesta máxima por tirada
 const SW_EMOJI = ['🍬','🍩','🧁','🍪','🍎','🍓','🍉','🍇','🍌'];
-const swBuf = new Uint32Array(64); let swBi = 64;
-function swRand(){                  // RNG criptográfico (crypto.getRandomValues)
-  if (swBi >= 64){
-    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(swBuf);
-    else for (let i = 0; i < 64; i++) swBuf[i] = Math.floor(Math.random() * 4294967296);
-    swBi = 0;
-  }
-  return swBuf[swBi++] / 4294967296;
+// RNG v2: pozo de 512 palabras de crypto.getRandomValues + mezcla (XOR) con un flujo xoshiro128**
+// resembrado en cada recarga con entropía del sistema y del reloj; cada número usa 53 bits (antes 32).
+const swBuf = new Uint32Array(512); let swBi = 512;
+const swSt = new Uint32Array(4);
+const swRotl = (x, k) => (x << k) | (x >>> (32 - k));
+function swXo(){
+  const r = Math.imul(swRotl(Math.imul(swSt[1], 5), 7), 9) >>> 0, t = swSt[1] << 9;
+  swSt[2] ^= swSt[0]; swSt[3] ^= swSt[1]; swSt[1] ^= swSt[2]; swSt[0] ^= swSt[3]; swSt[2] ^= t; swSt[3] = swRotl(swSt[3], 11);
+  return r;
+}
+function swRefill(){
+  if (window.crypto && crypto.getRandomValues){
+    try { crypto.getRandomValues(swBuf); } catch(e){ for (let i = 0; i < 512; i++) swBuf[i] = Math.floor(Math.random() * 4294967296); }
+  } else for (let i = 0; i < 512; i++) swBuf[i] = Math.floor(Math.random() * 4294967296);
+  const t = (Date.now() ^ ((performance.now() * 1000) | 0)) >>> 0;
+  for (let i = 0; i < 4; i++) swSt[i] = (swBuf[i] ^ Math.imul(t + i, 0x9E3779B1)) >>> 0;
+  if (!(swSt[0] | swSt[1] | swSt[2] | swSt[3])) swSt[0] = 1;
+  for (let i = 0; i < 8; i++) swXo();
+  for (let i = 4; i < 512; i++) swBuf[i] ^= swXo();
+  swBi = 4;
+}
+function swRand(){                  // [0,1) con 53 bits de precisión
+  if (swBi > 510) swRefill();
+  const hi = swBuf[swBi++] >>> 5, lo = swBuf[swBi++] >>> 6;
+  return (hi * 67108864 + lo) / 9007199254740992;
 }
 SWE.setRand(swRand);
 
@@ -2145,8 +2653,9 @@ function swInit(){
     '<li>Tras cada premio, los símbolos ganadores desaparecen y caen otros nuevos; sigue hasta que no haya más premios.</li>' +
     '<li>🍭 <b>Scatter</b>: 4 pagan 3×, 5 pagan 5×, 6 o más pagan 100×. Con <b>4 o más</b> ganas <b>10 tiradas gratis</b>. Es muy raro.</li>' +
     '<li>En el bono, 3 o más 🍭 dan <b>+5 tiradas</b>.</li>' +
-    '<li>💣 <b>Bombas multiplicadoras</b> (solo en el bono): ' + bombas + '. Mientras más alto el multiplicador, más raro. Se suman y el total multiplica tus premios durante todo el bono.</li>' +
+    '<li>💣 <b>Bombas multiplicadoras</b> (solo en el bono): ' + bombas + '. Mientras más alto el multiplicador, más raro. Una bomba solo cuenta si en esa tirada hay un premio; si no hay jugada ganadora, simplemente pasa sin obtenerse. Las obtenidas se suman y multiplican tus premios durante todo el bono.</li>' +
     '<li><b>Comprar bono</b>: pagas 100× tu apuesta y empiezas directo las tiradas gratis.</li>' +
+    '<li><b>RTP aprox.: 95,4 %</b> (tanto jugando normal como comprando el bono).</li>' +
     '<li>Premio máximo por ronda: ' + SWE.CFG.CAP.toLocaleString('es-CO') + '× la apuesta. Apuesta máxima: ' + fmt(SW_MAX_BET) + '.</li>' +
     '<li>La casa tiene una ventaja matemática en cada tirada. Cada tirada es independiente; no existen rachas ni “tiradas calientes”.</li></ul>';
   swPrecio();
@@ -2200,6 +2709,13 @@ function swOv(titulo, texto, botones, g){
     $('sw-wrap').appendChild(ov);
   });
 }
+// Celebración de ganancia (banner con conteo + lluvia de monedas). scale>1 = umbrales más altos (bonos).
+async function swCelebrar(pago, monto, g, o){
+  if (!(pago > 0)) return;
+  o = o || {};
+  await Fx.win({ amount: pago, bet: monto, parent: $('sw-wrap'), emoji: true, turbo: swTurbo, scale: o.scale || 1, force: !!o.force, sub: o.sub });
+  await swSleep(40, g);
+}
 function swLeer(){
   const m = leerApuesta('sw-monto'); if (m === null) return null;
   if (m > SW_MAX_BET){ toast('La apuesta máxima en este juego es ' + fmt(SW_MAX_BET), 'bad'); return null; }
@@ -2211,45 +2727,45 @@ function swCobrar(){ const p = swPend; swPend = 0; if (p > 0) cambiarSaldo(p); r
 async function swAnimar(r, monto, g){
   swSetWin(0);
   swRender(r.initial, null, true);
+  Sfx.play('whoosh', 'dulce', .45); Sfx.play('drop', 'dulce');
   await swSleep(850, g);
-  let acum = 0;
+  let acum = 0, ci = 0;
   for (const st of r.steps){
     for (const w of st.wins) for (const i of w.idx) swCells[i].classList.add('win');
     acum += st.pay;
     swFloat('+' + fmt(st.pay * monto)); swSetWin(acum * monto);
+    Sfx.play('candy', 'dulce', ci++);
+    Fx.burstEl($('sw-board'), st.pay >= 5 ? 22 : st.pay >= 1 ? 12 : 5, true);
     await swSleep(800, g);
     for (const w of st.wins) for (const i of w.idx){ swCells[i].classList.remove('win'); swCells[i].classList.add('pop'); }
+    for (let q = 0; q < 4; q++) setTimeout(() => Sfx.play('pop', 'dulce', q + ci), q * 55);
     await swSleep(380, g);
     swRender(st.after, st.fall, false);
+    Sfx.play('drop', 'dulce');
     await swSleep(700, g);
   }
 }
 // Bombas, multiplicador y scatter al terminar las cascadas
 async function swCierre(r, monto, g, fs, st){
-  if (fs && r.bombs.length){
-    r.bombs.forEach(b => swCells[b.idx].classList.add('win'));
-    await swSleep(650, g);
-    swSetMult(Math.max(1, st.M));
-    r.bombs.forEach(b => { swCells[b.idx].classList.remove('win'); swCells[b.idx].classList.add('pop'); });
-    await swSleep(450, g);
-  }
+  if (fs && r.gana && r.bombs.length) swSetMult(Math.max(1, st.M));   // solo se obtiene si hubo premio; sin animación
   let total = r.baseWin;
   if (fs && r.baseWin > 0 && r.mult > 1){
     total = r.baseWin * r.mult; swFloat('×' + r.mult); swSetWin(total * monto);
+    Sfx.play('bomb', 'dulce');
     await swSleep(950, g);
   }
   if (r.scatPay > 0){
     const sc = []; r.final.forEach((v, i) => { if (v === 9) sc.push(i); });
     sc.forEach(i => swCells[i].classList.add('win'));
-    total += r.scatPay; swFloat('+' + fmt(r.scatPay * monto)); swSetWin(total * monto);
+    total += r.scatPay; Sfx.play('sparkle', 'dulce'); swFloat('+' + fmt(r.scatPay * monto)); swSetWin(total * monto);
     await swSleep(1000, g);
     sc.forEach(i => swCells[i].classList.remove('win'));
   }
 }
 
-async function swBonoRun(monto, g, st){
-  $('sw-bar').hidden = false; swSetMult(1); $('sw-t').textContent = '0/' + SWE.CFG.SPINS; $('sw-g').textContent = fmt(0);
-  await swOv('🍭 ¡TIRADAS GRATIS!', '<b>' + SWE.CFG.SPINS + '</b> tiradas con 💣 multiplicadores<br>×2 · ×5 · ×10 · ×20 · ×50<br>¡Los multiplicadores se acumulan en todo el bono!', ['¡Comenzar!'], g);
+async function swBonoRun(monto, g, st, costo){
+  $('sw-bar').hidden = false; swSetMult(1); Sfx.play('fanfare', 'dulce'); $('sw-t').textContent = '0/' + SWE.CFG.SPINS; $('sw-g').textContent = fmt(0);
+  await swOv('🍭 ¡TIRADAS GRATIS!', '<b>' + SWE.CFG.SPINS + '</b> tiradas con 💣 multiplicadores<br>×2 · ×5 · ×10 · ×20 · ×50<br>Cada multiplicador solo cuenta si esa tirada tiene premio. ¡Se acumulan en todo el bono!', ['¡Comenzar!'], g);
   let ganado = 0;
   while (st.left > 0){
     const r = SWE.bonoTirada(st, true);
@@ -2261,13 +2777,19 @@ async function swBonoRun(monto, g, st){
     ganado += swCobrar();
     $('sw-g').textContent = fmt(ganado);
     if (r.retrig){
-      swFloat('+' + SWE.CFG.RETRIG + ' tiradas 🍭');
+      swFloat('+' + SWE.CFG.RETRIG + ' tiradas 🍭'); Sfx.play('sparkle', 'dulce');
       $('sw-t').textContent = st.done + '/' + (st.done + st.left);
       await swSleep(1200, g);
     }
     await swSleep(550, g);
   }
   swBonoSt = null;
+  if (!(ganado > 0)) Sfx.play('lose', 'dulce');
+  if (ganado > 0){
+    const neto = costo ? ganado - costo : 0;
+    const sub = costo ? (neto >= 0 ? 'Pagaste ' + fmt(costo) + ' · ganancia neta +' + fmt(neto) : 'Pagaste ' + fmt(costo) + ' · resultado ' + fmt(neto)) : '';
+    await swCelebrar(ganado, monto, g, { scale: 4, force: true, sub });
+  }
   const tope = st.capped ? '<br>¡Premio máximo alcanzado!' : '';
   await swOv('🎉 BONO TERMINADO', 'Ganaste <b>' + fmt(ganado) + '</b> en el bono' + tope, ['Continuar'], g);
   $('sw-bar').hidden = true;
@@ -2287,7 +2809,7 @@ function swGirar(){
   const monto = swLeer(); if (monto === null) return;
   swEjecutar(async g => {
     $('sw-msg').textContent = ''; swMonto = monto;
-    cambiarSaldo(-monto);
+    cambiarSaldo(-monto); Sfx.play('chip', 'dulce');
     const r = SWE.baseTirada(true);
     swPend = Math.round(monto * r.pay);
     if (r.trigger){ swBonoSt = SWE.bonoNuevo(); }
@@ -2295,11 +2817,16 @@ function swGirar(){
     await swCierre(r, monto, g, false, null);
     const pago = swCobrar();
     if (!r.trigger){
+      if (!(pago > 0)) Sfx.play('lose', 'dulce', 1);
+      await swCelebrar(pago, monto, g);
       $('sw-msg').innerHTML = pago > monto ? '<span class="ok">¡Ganaste ' + fmt(pago) + '!</span>' : pago > 0 ? '<span class="ok">Ganaste ' + fmt(pago) + '</span>' : '<span class="bad">Sin premio</span>';
       return;
     }
     r.final.forEach((v, i) => { if (v === 9) swCells[i].classList.add('win'); });
+    Fx.burstEl($('sw-wrap'), 34, true);
+    Sfx.play('fanfare', 'dulce');
     await swSleep(1100, g);
+    await swCelebrar(pago, monto, g);
     await swOv('🍭 ¡BONO ACTIVADO!', 'Cayeron ' + r.scat + ' scatters' + (pago > 0 ? ' y ganaste ' + fmt(pago) : '') + '.', ['Continuar'], g);
     await swBonoRun(monto, g, swBonoSt);
   });
@@ -2316,7 +2843,9 @@ function swComprar(){
     if (costo > getSaldo()){ toast('Saldo insuficiente', 'bad'); return; }
     swMonto = monto; cambiarSaldo(-costo);
     swBonoSt = SWE.bonoNuevo();
-    await swBonoRun(monto, g, swBonoSt);
+    await Fx.buy({ parent: $('sw-wrap'), cost: costo, turbo: swTurbo });
+    await swSleep(40, g);
+    await swBonoRun(monto, g, swBonoSt, costo);
   });
 }
 // Si cierran la página en plena ronda, se acredita lo que quedaba (nadie pierde premios)
@@ -2331,6 +2860,7 @@ function swFlush(){
 }
 window.addEventListener('pagehide', swFlush);
 function swReset(){
+  Fx.clear();
   swGen++; swBusy = false; swPend = 0; swBonoSt = null;
   const ov = $('sw-ov'); if (ov) ov.remove();
   $('sw-bar').hidden = true; $('sw-msg').textContent = ''; swSetWin(0);
@@ -2345,11 +2875,13 @@ $('sw-turbo').addEventListener('click', () => {
 
 /* =====================================================
    JUEGO 7 · MINAS (como los de los casinos: tablero y minas configurables)
-   Multiplicador = (1 - ventaja) × Π (N - i) / (N - m - i)  →  RTP teórico 97 %
+   Multiplicador = (1 - ventaja) × 0,6 × Π (N - i) / (N - m - i)  (multiplicadores -40 %)
 ===================================================== */
 const MN_EDGE = 0.03;              // ventaja de la casa (3 %)
-const MN_MAX_MULT = 10000;         // multiplicador máximo (se cobra solo al llegar)
-const MN_MAX_BET = 50000;
+const MN_MULT_FACTOR = 0.6;        // multiplicadores reducidos un 40 %
+const MN_FACTOR_3X3 = 0.85;        // en el tablero 3×3 se paga un 15 % menos (además del -40 %)
+const MN_MAX_MULT = 6000;          // multiplicador máximo (se cobra solo al llegar)
+const MN_MAX_BET = 5000;           // apuesta máxima en Minas
 const MN_SIZES = [3, 4, 5, 6, 7, 8];
 let mnSize = 5, mnMinas = 3, mnTabla = [1], mnTiles = [], mnHist = [];
 let mn = null;                     // ronda: { bet, N, m, minas:Set, abiertas:Set, d, playing, seed, hash }
@@ -2359,17 +2891,50 @@ function mnCalcTabla(N, m){        // multiplicador tras d diamantes (d = 0 … 
   const t = [1]; let p = 1;
   for (let d = 1; d <= N - m; d++){
     p *= (N - d + 1) / (N - m - d + 1);
-    let x = Math.floor(p * (1 - MN_EDGE) * 100) / 100;
-    x = Math.min(MN_MAX_MULT, Math.max(1.01, x));      // nunca menos de ×1,01 al acertar
+    let x = Math.floor(p * (1 - MN_EDGE) * MN_MULT_FACTOR * (N === 9 ? MN_FACTOR_3X3 : 1) * 100) / 100;
+    x = Math.min(MN_MAX_MULT, Math.max(0.01, x));
     t.push(x);
   }
   return t;
 }
 function mnInt(n){ return Math.floor(swRand() * n); }
-function mnSembrar(N, m){          // baraja Fisher–Yates con RNG criptográfico
+// RNG de minas v2: semilla de 128 bits (crypto + swRand + reloj) → flujo sfc32 con calentamiento →
+// enteros sin sesgo (muestreo por rechazo) → barajado Fisher–Yates COMPLETO de todas las casillas
+// (cuadrícula × cuadrícula) + rotación aleatoria. Salen exactamente m minas distintas entre N casillas,
+// y cada casilla tiene la misma probabilidad m/N de ser mina. La semilla se publica al terminar la ronda.
+function mnNuevaSemilla(){
+  const w = new Uint32Array(8);
+  try { crypto.getRandomValues(w); } catch(e){ for (let i = 0; i < 8; i++) w[i] = Math.floor(Math.random() * 4294967296); }
+  const t = (Date.now() ^ ((performance.now() * 1000) | 0)) >>> 0;
+  const o = [];
+  for (let i = 0; i < 4; i++){
+    const x = (w[i] ^ w[i + 4] ^ Math.floor(swRand() * 4294967296) ^ Math.imul(t + i, 0x9E3779B1)) >>> 0;
+    o.push(x.toString(16).padStart(8, '0'));
+  }
+  return o.join('');
+}
+function mnStream(seed){            // sfc32 sembrado desde la semilla hex
+  let a = parseInt(seed.slice(0, 8), 16) >>> 0, b = parseInt(seed.slice(8, 16), 16) >>> 0,
+      c = parseInt(seed.slice(16, 24), 16) >>> 0, d = parseInt(seed.slice(24, 32), 16) >>> 0;
+  const next = () => {
+    a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+    let t = (a + b) | 0; a = b ^ (b >>> 9); b = (c + (c << 3)) | 0; c = (c << 21) | (c >>> 11);
+    d = (d + 1) | 0; t = (t + d) | 0; c = (c + t) | 0; return (t >>> 0);
+  };
+  for (let i = 0; i < 64; i++) next();
+  return next;
+}
+function mnSembrar(N, m, seed){
+  const nx = mnStream(seed);
+  const lim = n => { const max = 4294967296 - (4294967296 % n); let v; do { v = nx(); } while (v >= max); return v % n; };
   const a = Array.from({ length: N }, (_, i) => i);
-  for (let i = 0; i < m; i++){ const j = i + mnInt(N - i); const t = a[i]; a[i] = a[j]; a[j] = t; }
-  return new Set(a.slice(0, m));
+  const pasadas = N <= 9 ? 16 : 1;     // 3×3: 16 barajados completos, con descarte aleatorio de números entre cada uno
+  for (let k = 0; k < pasadas; k++){
+    if (k) for (let q = lim(97) + 31; q > 0; q--) nx();
+    for (let i = N - 1; i > 0; i--){ const j = lim(i + 1); const t = a[i]; a[i] = a[j]; a[j] = t; }
+  }
+  const rot = lim(N), b = a.map((_, i) => a[(i + rot) % N]);
+  return new Set(b.slice(0, m));
 }
 
 function mnBuild(){
@@ -2403,8 +2968,9 @@ function mnInfo(){
   $('mn-info-body').innerHTML =
     '<table><tr><th>Diamantes</th><th>Multiplicador</th></tr>' + filas + '</table>' +
     '<ul><li>Con <b>' + N + '</b> casillas y <b>' + mnMinas + '</b> mina(s) hay <b>' + D + '</b> diamantes.</li>' +
+    (N === 9 ? '<li>Tablero 3×3: paga un poco menos y las minas se mezclan con 16 barajados completos.</li>' : '') +
     '<li>Pago = apuesta × multiplicador. Más minas o más casillas = multiplicadores más altos y más riesgo.</li>' +
-    '<li>Las minas se colocan al azar (RNG criptográfico) <b>antes</b> de tu primer clic y no cambian durante la ronda.</li>' +
+    '<li>Las minas se colocan al azar con una semilla de 128 bits (RNG criptográfico + barajado completo de las ' + N + ' casillas) <b>antes</b> de tu primer clic y no cambian durante la ronda.</li>' +
     '<li>La casa tiene una ventaja matemática en cada ronda. Multiplicador máximo ' + MN_MAX_MULT.toLocaleString('es-CO') + '×; apuesta máxima ' + fmt(MN_MAX_BET) + '.</li>' +
     '<li id="mn-fair" style="word-break:break-all;color:var(--mut)"></li></ul>';
   mnFairUI();
@@ -2440,9 +3006,10 @@ function mnApostar(){
   const monto = leerApuesta('mn-monto'); if (monto === null) return;
   if (monto > MN_MAX_BET){ toast('La apuesta máxima en Minas es ' + fmt(MN_MAX_BET), 'bad'); return; }
   const N = mnSize * mnSize;
-  cambiarSaldo(-monto);
+  cambiarSaldo(-monto); Sfx.play('chip', 'minas');
   mnBuild();
-  mn = { bet: monto, N, m: mnMinas, minas: mnSembrar(N, mnMinas), abiertas: new Set(), d: 0, playing: true, seed: '', hash: '', fin: false };
+  const semilla = mnNuevaSemilla();
+  mn = { bet: monto, N, m: mnMinas, minas: mnSembrar(N, mnMinas, semilla), abiertas: new Set(), d: 0, playing: true, seed: semilla, hash: '', fin: false };
   $('mn-msg').textContent = '';
   mnCommit(mn);
   mnCfgUI(false);
@@ -2450,7 +3017,6 @@ function mnApostar(){
 async function mnCommit(r){          // compromiso criptográfico de la posición de las minas
   try {
     if (!subtleOK()) return;
-    r.seed = Array.from({ length: 4 }, () => Math.floor(swRand() * 4294967296).toString(16).padStart(8, '0')).join('');
     const h = await sha256hex(r.seed + ':' + Array.from(r.minas).sort((a, b) => a - b).join(','));
     r.hash = h; if (mn === r) mnFairUI();
   } catch(e){}
@@ -2460,7 +3026,7 @@ function mnElegir(i){
   if (mn.abiertas.has(i)) return;
   mn.abiertas.add(i);
   if (mn.minas.has(i)){ mnRevelar(i, true, false); mnFin(false); return; }
-  mn.d++; mnRevelar(i, false, false);
+  mn.d++; mnRevelar(i, false, false); Sfx.play('gem', 'minas', mn.d);
   const D = mn.N - mn.m;
   if (mn.d >= D || mnTabla[mn.d] >= MN_MAX_MULT){ mnFin(true); return; }
   mnUI();
@@ -2469,6 +3035,7 @@ function mnFin(gano){
   mn.playing = false; mn.fin = true;
   const x = mnTabla[mn.d] || 1, pago = gano ? Math.floor(mn.bet * x) : 0;
   if (pago > 0) cambiarSaldo(pago);
+  if (gano) Sfx.winBy(x, 'minas'); else { Sfx.play('boom', 'minas'); setTimeout(() => Sfx.play('lose', 'minas'), 450); }
   for (let i = 0; i < mn.N; i++) if (!mn.abiertas.has(i)) mnRevelar(i, mn.minas.has(i), true);
   if (gano) $('mn-msg').innerHTML = '<span class="ok">¡Cobraste ' + fmt(pago) + '! (' + mnX(x) + ')</span>';
   else { $('mn-msg').innerHTML = '<span class="bad">💥 ¡Mina! Perdiste ' + fmt(mn.bet) + '</span>'; const b = $('mn-board'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
@@ -2494,6 +3061,9 @@ function mnReset(){
 }
 function mnCambio(){ if (mn && !mn.playing) mn = null; mnCfgUI(true); }
 function mnInit(){
+  const mi = $('mn-monto'); mi.max = MN_MAX_BET;
+  const ml = document.querySelector('label[for="mn-monto"]'); if (ml) ml.textContent = 'Apuesta (mínimo ' + fmt(MIN_BET) + ' · máximo ' + fmt(MN_MAX_BET) + ')';
+  mi.addEventListener('input', () => { if (+mi.value > MN_MAX_BET) mi.value = MN_MAX_BET; });
   mnCfgUI(true);
   $('mn-board').addEventListener('click', e => { const t = e.target.closest('.mn-t'); if (t) mnElegir(+t.dataset.i); });
   $('mn-sizes').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (!b || b.disabled) return; mnSize = +b.dataset.s; mnCambio(); });
@@ -2507,6 +3077,231 @@ function mnInit(){
 }
 
 /* =====================================================
+   BLACKJACK · 6 mazos · el crupier se planta en 17 · Blackjack paga 3 a 2
+   Apuesta de 1.000 a 10.000 · se puede doblar y dividir (hasta 4 manos), sin seguro
+===================================================== */
+const BJ_MIN_BET = 1000, BJ_MAX_BET = 10000, BJ_DECKS = 6, BJ_MAX_MANOS = 4;
+const BJ_RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'], BJ_SUITS = ['♠','♥','♦','♣'];
+let bj = null, bjShoe = [], bjHist = [], bjGen = 0;
+const bjSleep = (ms, g) => new Promise((res, rej) => setTimeout(() => g === bjGen ? res() : rej('abort'), ms));
+function bjNewShoe(){
+  bjShoe = [];
+  for (let d = 0; d < BJ_DECKS; d++) for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) bjShoe.push({ r, s });
+  for (let i = bjShoe.length - 1; i > 0; i--){ const j = mnInt(i + 1); const t = bjShoe[i]; bjShoe[i] = bjShoe[j]; bjShoe[j] = t; }
+}
+function bjDraw(){ if (!bjShoe.length) bjNewShoe(); return bjShoe.pop(); }
+const bjVal = c => c.r === 0 ? 11 : Math.min(c.r + 1, 10);
+function bjTotal(h){
+  let t = 0, a = 0;
+  h.forEach(c => { t += bjVal(c); if (c.r === 0) a++; });
+  while (t > 21 && a > 0){ t -= 10; a--; }
+  return { t, soft: a > 0 };
+}
+const bjCard = (c, oculta, extra) => oculta ? '<div class="bjc dorso"></div>' :
+  '<div class="bjc' + (c.s === 1 || c.s === 2 ? ' rojo' : '') + (extra ? ' ' + extra : '') + '"><div class="r">' + BJ_RANKS[c.r] + '<small>' + BJ_SUITS[c.s] + '</small></div><div class="m">' + BJ_SUITS[c.s] + '</div></div>';
+function bjTotHTML(h, ocultaSeg, natural){
+  if (!h.length) return '';
+  const vis = ocultaSeg ? h.slice(0, 1) : h, r = bjTotal(vis);
+  const bjk = natural && !ocultaSeg && h.length === 2 && r.t === 21;
+  const txt = r.t > 21 ? 'Pasado ' + r.t : bjk ? 'Blackjack' : (r.soft && r.t < 21 ? (r.t - 10) + ' / ' + r.t : String(r.t));
+  return '<span class="bj-total' + (r.t > 21 ? ' bust' : bjk ? ' bj' : '') + '">' + txt + '</span>';
+}
+const bjTotApostado = () => bj ? bj.hands.reduce((a, h) => a + h.bet, 0) : 0;
+function bjPaint(){
+  $('bj-dt').innerHTML = bj ? bjTotHTML(bj.d, bj.hole, false) : '';
+  if (!bj) return;
+  const multi = bj.hands.length > 1;
+  bj.hands.forEach((h, k) => {
+    const t = $('bj-h' + k); if (!t) return;
+    t.querySelector('.bj-ht').innerHTML = bjTotHTML(h.c, false, !multi);
+    const l = t.querySelector('.bj-hl'); if (l) l.textContent = 'Mano ' + (k + 1) + ' · ' + fmt(h.bet);
+    t.classList.toggle('act', multi && bj.fase === 'jugando' && k === bj.i);
+  });
+}
+function bjRenderP(){
+  const multi = bj.hands.length > 1;
+  $('bj-p').className = 'bj-hands' + (multi ? ' multi' : '');
+  $('bj-p').innerHTML = bj.hands.map((h, k) =>
+    '<div class="bj-h" id="bj-h' + k + '">' + (multi ? '<div class="bj-hl"></div>' : '') +
+    '<div class="bj-hand">' + h.c.map(c => bjCard(c, false, 'still')).join('') + '</div><div class="bj-ht"></div></div>').join('');
+  bjPaint();
+}
+function bjAddP(k, c){
+  bj.hands[k].c.push(c);
+  document.querySelector('#bj-h' + k + ' .bj-hand').insertAdjacentHTML('beforeend', bjCard(c));
+  Sfx.play('card', 'blackjack'); bjPaint();
+}
+function bjAddD(c, oculta){
+  bj.d.push(c);
+  $('bj-d').insertAdjacentHTML('beforeend', bjCard(c, oculta));
+  Sfx.play('card', 'blackjack'); bjPaint();
+}
+function bjReveal(){
+  if (!bj || !bj.hole) return;
+  bj.hole = false;
+  const el = $('bj-d').children[1];
+  if (el) el.outerHTML = bjCard(bj.d[1], false, 'flipin');
+  Sfx.play('flip', 'blackjack'); bjPaint();
+}
+const bjPuedeDividir = h => bj.hands.length < BJ_MAX_MANOS && h.c.length === 2 && bjVal(h.c[0]) === bjVal(h.c[1]) && getSaldo() >= h.bet;
+function bjUI(){
+  const f = bj ? bj.fase : 'fin', jug = f === 'jugando', h = jug ? bj.hands[bj.i] : null;
+  $('bj-pedir').disabled = !jug;
+  $('bj-plantar').disabled = !jug;
+  $('bj-doblar').disabled = !(jug && h.c.length === 2 && !h.doblo && getSaldo() >= h.bet);
+  $('bj-dividir').disabled = !(jug && bjPuedeDividir(h));
+  $('bj-repartir').disabled = !!bj && f !== 'fin';
+  bloquearApuesta('bj-monto', !!bj && f !== 'fin');
+  $('bj-bet').textContent = bj ? 'Apuesta en juego: ' + fmt(bjTotApostado()) + (bj.hands.length > 1 ? ' (' + bj.hands.length + ' manos)' : '') : '';
+  bjPaint();
+}
+async function bjRepartir(){
+  if (bj && bj.fase !== 'fin') return;
+  const monto = leerApuesta('bj-monto'); if (monto === null) return;
+  if (monto < BJ_MIN_BET){ toast('La apuesta mínima en Blackjack es ' + fmt(BJ_MIN_BET), 'bad'); return; }
+  if (monto > BJ_MAX_BET){ toast('La apuesta máxima en Blackjack es ' + fmt(BJ_MAX_BET), 'bad'); return; }
+  cambiarSaldo(-monto); Sfx.play('chip', 'blackjack');
+  if (bjShoe.length < 78) bjNewShoe();            // se baraja de nuevo al quedar poco mazo
+  const g = ++bjGen;
+  $('bj-d').innerHTML = ''; $('bj-msg').textContent = '';
+  bj = { hands: [{ c: [], bet: monto, doblo: false, done: false }], i: 0, d: [], fase: 'reparto', hole: true };
+  bjRenderP(); bjUI();
+  try {
+    await bjSleep(250, g); bjAddP(0, bjDraw());
+    await bjSleep(320, g); bjAddD(bjDraw());
+    await bjSleep(320, g); bjAddP(0, bjDraw());
+    await bjSleep(320, g); bjAddD(bjDraw(), true);
+    await bjSleep(380, g);
+    const pBJ = bjTotal(bj.hands[0].c).t === 21;
+    const dBJ = bjVal(bj.d[0]) >= 10 && bjTotal(bj.d).t === 21;     // el crupier mira su carta tapada con A o 10
+    if (pBJ || dBJ){
+      bjReveal(); await bjSleep(600, g);
+      bjCerrar([{ res: pBJ && dBJ ? 'push' : pBJ ? 'bj' : 'lose', bet: monto, dbj: dBJ }]);
+      return;
+    }
+    bj.fase = 'jugando'; bjMsgTurno(); bjUI();
+  } catch(e){ if (e !== 'abort') throw e; }
+}
+function bjMsgTurno(){ $('bj-msg').textContent = bj.hands.length > 1 ? 'Mano ' + (bj.i + 1) + ': pide, plántate o dobla.' : 'Tu turno: pide, plántate, dobla o divide.'; }
+function bjAvanza(){                 // pasa a la siguiente mano o al crupier
+  const g = bjGen;
+  (async () => {
+    try {
+      await bjSleep(380, g);
+      const k = bj.hands.findIndex(h => !h.done);
+      if (k >= 0){ bj.i = k; bj.fase = 'jugando'; bjMsgTurno(); bjUI(); return; }
+      bj.fase = 'crupier'; bjUI();
+      if (bj.hands.every(h => bjTotal(h.c).t > 21)){ bjFinal(); return; }     // todas pasadas: el crupier no juega
+      $('bj-msg').textContent = 'Juega el crupier…';
+      await bjSleep(300, g); bjReveal(); await bjSleep(650, g);
+      while (bjTotal(bj.d).t < 17){ bjAddD(bjDraw()); await bjSleep(750, g); }
+      bjFinal();
+    } catch(e){ if (e !== 'abort') throw e; }
+  })();
+}
+function bjPedir(){
+  if (!bj || bj.fase !== 'jugando') return;
+  const h = bj.hands[bj.i];
+  bjAddP(bj.i, bjDraw());
+  const t = bjTotal(h.c).t;
+  if (t >= 21){ h.done = true; bj.fase = 'reparto'; bjUI(); bjAvanza(); } else bjUI();
+}
+function bjPlantar(){
+  if (!bj || bj.fase !== 'jugando') return;
+  bj.hands[bj.i].done = true; bj.fase = 'reparto'; bjUI(); bjAvanza();
+}
+function bjDoblar(){
+  if (!bj || bj.fase !== 'jugando') return;
+  const h = bj.hands[bj.i];
+  if (h.c.length !== 2 || h.doblo || getSaldo() < h.bet) return;
+  cambiarSaldo(-h.bet); h.bet *= 2; h.doblo = true; Sfx.play('chip', 'blackjack');
+  bjAddP(bj.i, bjDraw()); h.done = true; bj.fase = 'reparto'; bjUI(); bjAvanza();
+}
+function bjDividir(){
+  if (!bj || bj.fase !== 'jugando') return;
+  const h = bj.hands[bj.i];
+  if (!bjPuedeDividir(h)) return;
+  const g = bjGen, k = bj.i, ases = h.c[0].r === 0;
+  cambiarSaldo(-h.bet); Sfx.play('chip', 'blackjack');
+  bj.hands.splice(k + 1, 0, { c: [h.c.pop()], bet: h.bet, doblo: false, done: false });
+  bj.fase = 'reparto'; bjRenderP(); bjUI();
+  $('bj-msg').textContent = 'Dividiste: cada mano recibe una carta.';
+  (async () => {
+    try {
+      await bjSleep(350, g); bjAddP(k, bjDraw());
+      await bjSleep(380, g); bjAddP(k + 1, bjDraw());
+      [k, k + 1].forEach(j => { const m = bj.hands[j]; if (ases || bjTotal(m.c).t === 21) m.done = true; });   // con ases: una sola carta
+      bjAvanza();
+    } catch(e){ if (e !== 'abort') throw e; }
+  })();
+}
+function bjFinal(){
+  const dt = bjTotal(bj.d).t, dBust = dt > 21;
+  bjCerrar(bj.hands.map(h => {
+    const t = bjTotal(h.c).t;
+    if (t > 21) return { res: 'lose', bet: h.bet, bust: true };
+    if (dBust || t > dt) return { res: 'win', bet: h.bet, dbust: dBust };
+    if (t < dt) return { res: 'lose', bet: h.bet };
+    return { res: 'push', bet: h.bet };
+  }));
+}
+function bjCerrar(items){
+  if (!bj || bj.fase === 'fin') return;
+  bj.fase = 'fin'; bjReveal();
+  let pago = 0, apostado = 0;
+  items.forEach(it => { apostado += it.bet; pago += it.res === 'bj' ? Math.floor(it.bet * 2.5) : it.res === 'win' ? it.bet * 2 : it.res === 'push' ? it.bet : 0; });
+  if (pago > 0) cambiarSaldo(pago);
+  const neto = pago - apostado, natural = items.length === 1 && items[0].res === 'bj';
+  let msg;
+  if (items.length === 1){
+    const it = items[0];
+    if (it.res === 'bj') msg = '<span class="ok">♠️ ¡BLACKJACK! Ganaste ' + fmt(neto) + '</span>';
+    else if (it.res === 'win') msg = '<span class="ok">' + (it.dbust ? 'El crupier se pasó. ' : '') + '¡Ganaste ' + fmt(neto) + '!</span>';
+    else if (it.res === 'push') msg = '<span>Empate: se te devuelve la apuesta (' + fmt(it.bet) + ')</span>';
+    else if (it.bust) msg = '<span class="bad">Te pasaste de 21. Perdiste ' + fmt(it.bet) + '</span>';
+    else msg = '<span class="bad">' + (it.dbj ? 'El crupier tiene Blackjack. ' : 'Gana el crupier. ') + 'Perdiste ' + fmt(it.bet) + '</span>';
+  } else {
+    msg = items.map((it, k) => 'Mano ' + (k + 1) + ': ' + (it.res === 'win' ? '<span class="ok">ganó +' + fmt(it.bet) + '</span>' :
+      it.res === 'push' ? 'empate' : '<span class="bad">' + (it.bust ? 'se pasó' : 'perdió') + ' −' + fmt(it.bet) + '</span>')).join('<br>') +
+      '<br><b class="' + (neto > 0 ? 'ok' : neto < 0 ? 'bad' : '') + '">' + (neto > 0 ? 'Total: +' + fmt(neto) : neto < 0 ? 'Total: −' + fmt(-neto) : 'Total: sin cambios') + '</b>';
+  }
+  $('bj-msg').innerHTML = msg;
+  if (neto > 0) Fx.win({ amount: pago, bet: apostado, anchor: $('bj-table'), scale: .5, force: true, sub: (natural ? 'Blackjack' : 'Ganaste') + ' · +' + fmt(neto) });
+  else if (neto === 0) Sfx.play('coin', 'blackjack');
+  else Sfx.play('lose', 'blackjack', pago > 0);
+  bjHist.unshift(neto > 0 ? { w: true, t: natural ? 'BJ' : '✔' } : neto < 0 ? { w: false, t: '✖' } : { w: null, t: '=' }); bjHist = bjHist.slice(0, 12);
+  $('bj-hist').innerHTML = bjHist.map(h => '<span class="hchip ' + (h.w === true ? 'w' : h.w === false ? 'l' : '') + '">' + h.t + '</span>').join('');
+  bjUI();
+}
+function bjFlush(){                  // si cierran la página en plena mano: se devuelven las apuestas
+  if (!session || !bj || bj.fase === 'fin') return;
+  const t = bjTotApostado(); bj.fase = 'fin'; cambiarSaldo(t);
+}
+window.addEventListener('pagehide', bjFlush);
+function bjReset(){
+  bjGen++; bj = null; bjHist = [];
+  $('bj-p').innerHTML = ''; $('bj-p').className = 'bj-hands'; $('bj-d').innerHTML = ''; $('bj-hist').innerHTML = ''; $('bj-msg').textContent = '';
+  bjUI();
+}
+function bjInit(){
+  const bi = $('bj-monto'); bi.min = BJ_MIN_BET; bi.max = BJ_MAX_BET; bi.value = BJ_MIN_BET; bi.step = 500;
+  const bl = document.querySelector('label[for="bj-monto"]'); if (bl) bl.textContent = 'Apuesta (mínimo ' + fmt(BJ_MIN_BET) + ' · máximo ' + fmt(BJ_MAX_BET) + ')';
+  bi.addEventListener('input', () => { if (+bi.value > BJ_MAX_BET) bi.value = BJ_MAX_BET; });
+  $('bj-info').innerHTML = '<ul><li>Se juega con 6 mazos. El crupier reparte, pide hasta 17 y se planta en 17 o más.</li>' +
+    '<li>Ganar paga <b>1 a 1</b>. Blackjack (A + carta de 10 con tus dos primeras cartas) paga <b>3 a 2</b>. Empate devuelve la apuesta.</li>' +
+    '<li><b>Doblar</b>: con las dos primeras cartas de una mano; duplicas esa apuesta, recibes una sola carta y te plantas.</li>' +
+    '<li><b>Dividir</b>: con dos cartas del mismo valor (por ejemplo 8 y 8, o K y 10); pagas otra apuesta igual y juegas dos manos, cada una con su carta nueva. Hasta 4 manos. Con ases cada mano recibe una sola carta. Un 21 después de dividir paga 1 a 1 y puedes doblar una mano dividida.</li>' +
+    '<li>Si el crupier muestra As o carta de 10, mira su carta tapada: si tiene Blackjack, la mano termina al instante.</li>' +
+    '<li>No hay seguro. Doblar y dividir suman apuesta y pueden pasar el máximo de $10.000. Si cierras la página en plena mano, se te devuelven las apuestas.</li></ul>';
+  $('bj-repartir').addEventListener('click', bjRepartir);
+  $('bj-pedir').addEventListener('click', bjPedir);
+  $('bj-plantar').addEventListener('click', bjPlantar);
+  $('bj-doblar').addEventListener('click', bjDoblar);
+  $('bj-dividir').addEventListener('click', bjDividir);
+  bjUI();
+}
+
+/* =====================================================
    LOBBY · EL GRAN 7
 ===================================================== */
 const GAMES = [
@@ -2514,6 +3309,7 @@ const GAMES = [
   { id:'minas',  nombre:'Minas',              ic:'💎', cat:'orig',  catn:'ORIGINAL',   desc:'Diamantes o bombas: tú pones el riesgo.',   grad:'linear-gradient(145deg,#0e7490,#312e81)', nuevo:true },
   { id:'plinko', nombre:'Plinko',             ic:'🎱', cat:'orig',  catn:'ORIGINAL',   desc:'Suelta la bola y cae en tu multiplicador.', grad:'linear-gradient(145deg,#f97316,#9d174d)', nuevo:true },
   { id:'dulce',  nombre:'Dulce Bonanza',      ic:'🍭', cat:'slots', catn:'SLOT',       desc:'Slot 6×5 con cascadas, bombas y bono.',      grad:'linear-gradient(145deg,#ec4899,#8b5cf6)', nuevo:true },
+  { id:'blackjack', nombre:'Blackjack',      ic:'♠️', cat:'mesa',  catn:'MESA',       desc:'Llega a 21 y supera al crupier.',            grad:'linear-gradient(145deg,#064e3b,#1e1b4b)', nuevo:true },
   { id:'ruleta', nombre:'Ruleta',             ic:'🎡', cat:'mesa',  catn:'MESA',       desc:'Ruleta europea del 0 al 36.',                grad:'linear-gradient(145deg,#14532d,#b91c1c)' },
   { id:'pollo',  nombre:'Pollito',            ic:'🐥', cat:'orig',  catn:'ORIGINAL',   desc:'Cruza la carretera sin que te atropellen.',  grad:'linear-gradient(145deg,#f59e0b,#b45309)' },
   { id:'spin',   nombre:'Spin',               ic:'🎯', cat:'orig',  catn:'ORIGINAL',   desc:'La rueda decide tu multiplicador.',          grad:'linear-gradient(145deg,#7c3aed,#db2777)' },
@@ -2620,7 +3416,7 @@ function pkTick(now){
     b.t += dt / segT;
     while (b.t >= 1 && !b.done){
       b.t -= 1; b.s++;
-      if (b.s >= 1 && b.s <= n){ const nd = b.nodes[b.s]; pkPegFx.push({ i: nd.row, j: Math.round(nd.gx + nd.row / 2) + 1, life: 1 }); }
+      if (b.s >= 1 && b.s <= n){ const nd = b.nodes[b.s]; pkPegFx.push({ i: nd.row, j: Math.round(nd.gx + nd.row / 2) + 1, life: 1 }); Sfx.play('peg', 'plinko', nd.row); }
       if (b.s >= n + 1){ b.done = true; b.s = n; b.t = 1; }
     }
   }
@@ -2636,6 +3432,7 @@ function pkStart(){ if (!pkRaf){ pkLast = performance.now(); pkRaf = requestAnim
 
 function pkLand(b){
   if (b.pay > 0){ cambiarSaldo(b.pay); }
+  if (b.mult >= 2) Sfx.winBy(b.mult, 'plinko'); else if (b.mult >= 1) Sfx.play('coin', 'plinko'); else Sfx.play('drop', 'plinko');
   pkPend = Math.max(0, pkPend - b.pay);
   pkSlotFx[b.k] = 1;
   const g = pkG, x = g ? g.cx + (b.k - b.n / 2) * g.dx : 0;
@@ -2649,7 +3446,7 @@ function pkSoltar(){
   const monto = leerApuesta('pk-monto'); if (monto === null) return false;
   if (monto > PK_MAX_BET){ toast('La apuesta máxima en Plinko es ' + fmt(PK_MAX_BET), 'bad'); return false; }
   if (pkBalls.length >= PK_MAX_BALLS){ toast('Espera a que caigan algunas bolas'); return false; }
-  cambiarSaldo(-monto);
+  cambiarSaldo(-monto); Sfx.play('plinkoDrop', 'plinko');
   const n = pkRows, nodes = [{ gx: 0, row: -1 }]; let k = 0;
   for (let i = 0; i < n; i++){ nodes.push({ gx: k - i / 2, row: i }); k += swRand() < 0.5 ? 0 : 1; }
   nodes.push({ gx: k - n / 2, row: n });
@@ -4005,7 +4802,7 @@ const FACTURA_CAMPOS = {
   qr: { x: 50, y: 50, w: 60 }   // x,y = CENTRO del QR (en % de la factura) · w = ancho (en %)
 };
 // ▲▲▲
-const RT_MIN = 10000, RT_MAX = 100000;
+const RT_MIN = 20000, RT_MAX = 250000;      // retiro mínimo y máximo (COP)
 let rtBusy = false, rtUlt = null;
 
 function rtInit(){
@@ -4038,7 +4835,7 @@ async function rtSiguiente(){
   if (!pass) return rtMsg('Escribe la contraseña de la cuenta.', 'bad');
   if (!correoValido(correo)) return rtMsg('Escribe un correo válido.', 'bad');
   if (!celValido(cel)) return rtMsg('Escribe un número de celular válido.', 'bad');
-  if (!Number.isFinite(monto) || monto < RT_MIN || monto > RT_MAX) return rtMsg('El retiro va de $10.000 a $100.000.', 'bad');
+  if (!Number.isFinite(monto) || monto < RT_MIN || monto > RT_MAX) return rtMsg('El retiro va de $20.000 a $250.000 COP.', 'bad');
   if (LLAVE_RETIRO && llave !== LLAVE_RETIRO) return rtMsg('Llave breve incorrecta.', 'bad');
 
   rtBusy = true; $('rt-sig').disabled = true; rtMsg('Verificando…');
@@ -4185,6 +4982,10 @@ function cajaDepositar(){
   $('cj-back').onclick = abrirCaja;
 }
 $('btn-caja').addEventListener('click', abrirCaja);
+const sndBtn = $('btn-sonido');
+const sndUI = () => { sndBtn.textContent = Sfx.muted ? '🔇' : '🔊'; sndBtn.title = Sfx.muted ? 'Activar sonido' : 'Silenciar'; };
+sndBtn.addEventListener('click', () => { Sfx.toggle(); sndUI(); Sfx.play('click'); });
+sndUI();
 
 /* =====================================================
    REINICIO DE JUEGOS AL CAMBIAR DE CUENTA
@@ -4199,6 +5000,7 @@ function resetJuegos(){
   swReset();
   mnReset();
   pkReset();
+  bjReset();
 }
 
 /* =====================================================
@@ -4213,7 +5015,7 @@ window.addEventListener('resize', () => {
   ajustarCanvas();
   if (P.visible && pcv.clientWidth !== P.W) polloResize();
 });
-construirGrid(); rUI(); kUI(); swInit(); mnInit(); pkInit(); lobbyInit(); setModo('in');
+construirGrid(); rUI(); kUI(); swInit(); mnInit(); pkInit(); bjInit(); lobbyInit(); setModo('in');
 if (!REMOTO){
   $('warn').hidden = false;
   $('warn').textContent = '⚠️ Modo local: falta conectar Firebase, así que las cuentas solo se guardan en este dispositivo.';
