@@ -271,6 +271,18 @@
   .uact{display:flex;gap:6px;flex-wrap:wrap}
   .uact input{flex:1;min-width:110px;min-height:34px;padding:6px 10px}
   .empty{text-align:center;color:var(--mut);padding:18px 0}
+  .sg{font-size:.86rem}
+  .sg h4{margin:16px 0 6px;font-size:.9rem;color:var(--gold2)}
+  .sg-t{width:100%;border-collapse:collapse;font-size:.78rem}
+  .sg-t th,.sg-t td{padding:5px 4px;text-align:right;border-bottom:1px solid var(--line)}
+  .sg-t th:first-child,.sg-t td:first-child{text-align:left}
+  .sg-row{cursor:pointer;margin-bottom:8px}
+  .sg-warn{color:#ff6b6b;font-weight:800}
+  .sg-ok{color:#4ade80}
+  .sg-al{padding:6px 0;border-bottom:1px solid var(--line);font-size:.8rem}
+  .sg-al .ult{display:inline;margin-right:6px}
+  .sg-mov{display:grid;grid-template-columns:78px 1fr auto;gap:6px;padding:5px 0;border-bottom:1px solid var(--line);font-size:.78rem}
+  .sg-mov .ult{margin:0}
 
   /* ---------- dulce bonanza (slot) ---------- */
   #dulce{background:linear-gradient(180deg,rgba(255,140,210,.14),rgba(120,90,255,.10))}
@@ -780,11 +792,11 @@
 ===================================================== */
 // ▼▼▼ Pega aquí la URL de tu Firebase Realtime Database ▼▼▼
 // Ejemplo: 'https://mi-casino-default-rtdb.firebaseio.com'
-const FIREBASE_URL = 'https://casino-58d5e-default-rtdb.firebaseio.com';
+const FIREBASE_URL = '';
 // ▲▲▲ Si lo dejas vacío, las cuentas se guardan solo en este dispositivo ▲▲▲
 
 const MIN_BET = 100;
-const SALDO_INICIAL = 0;
+const SALDO_INICIAL = 10000;
 const ADMIN_HASH = 1364106173346154;   // huella de la contraseña de admin
 const KEY_USERS = 'casino_users_v2';
 const KEY_SESSION = 'casino_sesion_v2';
@@ -1196,6 +1208,139 @@ const DBL = {
 const DB = REMOTO ? DBR : DBL;
 
 /* =====================================================
+   SEGUIMIENTO DE JUGADAS (libro de movimientos + auditoría de saldo)
+   · Cada cambio de saldo se registra: juego, apuesta o pago, monto, saldo resultante.
+   · Se llevan totales por juego y un "saldo esperado" = saldo base + todo lo registrado.
+   · Si el saldo real no coincide con el esperado, el panel de admin lo marca con ⚠
+     (alguien tocó el saldo sin pasar por el juego, o la base de datos fue editada a mano).
+   · También se anotan los accesos al panel de admin, y desde qué cuenta se hicieron.
+   Datos en Firebase:  /casino/aud/{usuario}   totales por juego y saldo base
+                       /casino/mov/{usuario}/{id}   cada movimiento
+                       /casino/alertas/{id}   accesos al admin y borrados de cuentas
+===================================================== */
+const Aud = (() => {
+  const KL = 'casino_aud_v1', KC = 'casino_aud_cola', MAX_LOCAL = 400;
+  const ROOT = FIREBASE_URL.trim().replace(/\/+$/, '') + '/casino';
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  let cola = [], timer = 0, enviando = false;
+  try { cola = JSON.parse(store.get(KC) || '[]') || []; } catch(e){ cola = []; }
+  const guardaCola = () => { try { store.set(KC, JSON.stringify(cola.slice(-500))); } catch(e){} };
+  const disp = (() => { let d = store.get('casino_disp'); if (!d){ d = Math.random().toString(36).slice(2, 8).toUpperCase(); store.set('casino_disp', d); } return d; })();
+  const porQuien = () => session ? session.k : '(sin sesión)';
+
+  async function req(path, method, body, keep){
+    const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const opt = { method, cache: 'no-store', signal: ctrl.signal, keepalive: !!keep };
+      if (body !== undefined){ opt.headers = { 'Content-Type': 'application/json' }; opt.body = JSON.stringify(body); }
+      const r = await fetch(ROOT + path, opt);
+      if (!r.ok) throw new Error('http ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  }
+  const L = () => { try { return JSON.parse(store.get(KL) || '{}') || {}; } catch(e){ return {}; } };
+  const LS = o => store.set(KL, JSON.stringify(o));
+
+  // Suma un movimiento a los totales de un jugador
+  function acum(a, e){
+    a.net = (a.net || 0) + e.d;
+    if (e.tp === 'ap' || e.tp === 'pg'){
+      a.g = a.g || {}; const j = e.g || 'otro', x = a.g[j] = a.g[j] || { ap: 0, gan: 0, n: 0 };
+      if (e.tp === 'ap'){ x.ap += -e.d; x.n += 1; } else x.gan += e.d;
+    } else if (e.tp === 'adm'){
+      a.adm = a.adm || { dado: 0, quitado: 0 };
+      if (e.d > 0) a.adm.dado += e.d; else a.adm.quitado += -e.d;
+    } else if (e.tp === 'fij'){ a.fij = (a.fij || 0) + e.d; }
+    else if (e.tp === 'ret'){ a.ret = (a.ret || 0) + -e.d; }
+  }
+  function planos(o, pref, out){       // totales → incrementos del servidor
+    Object.keys(o).forEach(key => {
+      const v = o[key], p = pref + '/' + key;
+      if (typeof v === 'number') out[p] = { '.sv': { increment: v } }; else if (v && typeof v === 'object') planos(v, p, out);
+    });
+  }
+  async function enviaRemoto(lote, keep){
+    const body = {}, tot = {};
+    lote.forEach(it => {
+      body['mov/' + it.k + '/' + it.id] = Object.assign({}, it.e, { t: { '.sv': 'timestamp' } });
+      acum(tot[it.k] = tot[it.k] || {}, it.e);
+    });
+    Object.keys(tot).forEach(k => planos(tot[k], 'aud/' + k, body));
+    await req('.json', 'PATCH', body, keep);
+  }
+  function enviaLocal(lote){
+    const o = L(); o.aud = o.aud || {}; o.mov = o.mov || {};
+    lote.forEach(it => {
+      acum(o.aud[it.k] = o.aud[it.k] || {}, it.e);
+      const m = o.mov[it.k] = o.mov[it.k] || []; m.push(it.e);
+      if (m.length > MAX_LOCAL) m.splice(0, m.length - MAX_LOCAL);
+    });
+    LS(o);
+  }
+  async function flush(keep){
+    clearTimeout(timer); timer = 0;
+    if (enviando || !cola.length) return;
+    const n = Math.min(cola.length, 200), lote = cola.slice(0, n); enviando = true;
+    try {
+      if (REMOTO) await enviaRemoto(lote, keep); else enviaLocal(lote);
+      cola.splice(0, n); guardaCola();
+    } catch(e){ /* se reintenta más tarde */ }
+    finally { enviando = false; if (cola.length) timer = setTimeout(flush, 5000); }
+  }
+  function programa(){ if (!timer) timer = setTimeout(flush, 2500); }
+
+  // Movimiento del propio jugador (apuesta / pago)
+  function reg(k, tp, d, g, saldoDespues){
+    d = Math.round(d); if (!k || !d) return;
+    cola.push({ k, id: uid(), e: { tp, d, g: g || 'otro', s: Math.round(saldoDespues || 0), t: Date.now() } });
+    if (cola.length > 1000) cola.shift();
+    guardaCola(); programa();
+  }
+  // Movimiento hecho desde fuera del juego (admin, retiro): se envía de una vez
+  async function regDirecto(k, tp, d, saldoDespues){
+    d = Math.round(d); if (!k || !d) return;
+    const it = { k, id: uid(), e: { tp, d, g: '', s: Math.round(saldoDespues || 0), por: porQuien(), t: Date.now() } };
+    try { if (REMOTO) await enviaRemoto([it]); else enviaLocal([it]); }
+    catch(e){ cola.push(it); guardaCola(); programa(); }
+  }
+  function alerta(tp, extra){
+    const e = Object.assign({ tp, por: porQuien(), disp }, extra || {});
+    if (REMOTO) req('/alertas/' + uid() + '.json', 'PUT', Object.assign(e, { t: { '.sv': 'timestamp' } })).catch(() => {});
+    else { const o = L(); o.alertas = (o.alertas || []); o.alertas.push(Object.assign(e, { t: Date.now() })); o.alertas = o.alertas.slice(-100); LS(o); }
+  }
+  // Saldo base: el saldo con el que empieza el seguimiento de esa cuenta
+  async function iniciar(k, saldo){
+    try {
+      const pend = cola.filter(it => it.k === k).reduce((a, it) => a + it.e.d, 0);   // ya incluido en el saldo
+      const base = Math.round(saldo) - pend;
+      if (REMOTO){
+        const b = await req('/aud/' + k + '/base.json', 'GET');
+        if (b === null || b === undefined) await req('/aud/' + k + '.json', 'PATCH', { base, desde: { '.sv': 'timestamp' } });
+      } else {
+        const o = L(); o.aud = o.aud || {};
+        if (!o.aud[k] || o.aud[k].base === undefined){ o.aud[k] = Object.assign(o.aud[k] || {}, { base, desde: Date.now() }); LS(o); }
+      }
+    } catch(e){}
+    flush();
+  }
+  async function leerResumen(){
+    if (!REMOTO){ const o = L(); return { aud: o.aud || {}, alertas: (o.alertas || []).slice().reverse() }; }
+    const [aud, al] = await Promise.all([req('/aud.json', 'GET'), req('/alertas.json?orderBy="$key"&limitToLast=60', 'GET')]);
+    return { aud: aud || {}, alertas: Object.keys(al || {}).sort().reverse().map(i => al[i]) };
+  }
+  async function leerMov(k){
+    if (!REMOTO){ const o = L(); return ((o.mov || {})[k] || []).slice().reverse(); }
+    const m = await req('/mov/' + encodeURIComponent(k) + '.json?orderBy="$key"&limitToLast=150', 'GET');
+    return Object.keys(m || {}).sort().reverse().map(i => m[i]);
+  }
+  const esperado = a => (a && typeof a.base === 'number') ? a.base + (a.net || 0) : null;
+  window.addEventListener('pagehide', () => flush(true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(true); });
+  setTimeout(() => { if (cola.length) flush(); }, 4000);   // movimientos que quedaron pendientes
+  return { reg, regDirecto, alerta, iniciar, flush, leerResumen, leerMov, esperado, disp };
+})();
+
+/* =====================================================
    USUARIOS / SESIÓN
 ===================================================== */
 let session = null;            // { k, h }
@@ -1215,10 +1360,11 @@ async function sha256hex(s){ const b = await crypto.subtle.digest('SHA-256', new
 async function hashClave(k, clave, v){ return v === 2 ? 's2:' + await sha256hex('g7|' + k + '|' + clave) : hashPin(k, clave); }
 
 const getSaldo = () => S.saldo;
-function cambiarSaldo(d){
+function cambiarSaldo(d, juego){
   d = Math.round(d); if (!session || !d) return;
   const k = session.k;
   S.saldo = Math.max(0, S.saldo + d); S.ver++; S.pend++;
+  Aud.reg(k, d > 0 ? 'pg' : 'ap', d, juego, S.saldo);
   pintarSaldo(true);
   DB.incr(k, d).catch(() => toast('No se pudo guardar tu saldo. Revisa tu conexión.', 'bad')).finally(() => { S.pend--; });
 }
@@ -1297,6 +1443,7 @@ function entrar(k, u){
   store.set(KEY_SESSION, JSON.stringify(session));
   miId = u.id || ''; if (!miId) ensureId(k).catch(() => {});
   S.saldo = u.saldo || 0; S.ver = 0; S.pend = 0; saldoMostrado = S.saldo;
+  Aud.iniciar(k, S.saldo);
   DB.patch(k, { ultimo: Date.now() }).catch(() => {});
   $('login').hidden = true; $('app').hidden = false;
   $('nombre').textContent = u.nombre;
@@ -1309,6 +1456,7 @@ function entrar(k, u){
 function hayJuegoActivo(){ return (cr && cr.bet > 0 && !cr.cobrado) || po.activo || rulGirando || spinGirando || kJugando || swBusy || (mn && mn.playing) || pkBalls.length > 0 || pkAuto > 0; }
 function salir(forzar){
   if (!forzar && hayJuegoActivo()){ toast('Termina la ronda antes de salir', 'bad'); return false; }
+  Aud.flush();
   session = null; store.remove(KEY_SESSION);
   clearInterval(sondeo); crStop(); polloStop(); resetJuegos();
   $('app').hidden = true; $('login').hidden = false;
@@ -1355,8 +1503,9 @@ function pedirClaveAdmin(){
   openModal(w);
   const inp = $('adm-pass'); setTimeout(() => inp.focus(), 60);
   const probar = () => {
-    if (cyrb53(inp.value) === ADMIN_HASH){ isAdmin = true; abrirAdmin(); }
+    if (cyrb53(inp.value) === ADMIN_HASH){ isAdmin = true; Aud.alerta('admin_acceso'); abrirAdmin(); }
     else {
+      Aud.alerta('admin_clave_mala');
       $('adm-err').textContent = 'Contraseña incorrecta';
       const mb = $('modalbox'); mb.classList.remove('shake'); void mb.offsetWidth; mb.classList.add('shake');
       inp.select();
@@ -1399,6 +1548,7 @@ function abrirAdmin(){
   w.innerHTML =
     '<div class="adm-head"><h3>🛠️ Panel de administrador</h3><button class="icon-btn" id="adm-x">✕</button></div>' +
     '<div class="adm-stats" id="adm-stats">Cargando…</div>' +
+    '<div class="adm-all"><button class="btn small gold" id="adm-seg" style="flex:1">📊 Seguimiento de jugadas</button></div>' +
     '<div class="adm-all"><input type="number" id="adm-todos" placeholder="Monto para todos" min="1" step="100"><button class="btn small gold" id="adm-todos-btn">Dar a todos</button></div>' +
     '<div class="adm-all"><input id="adm-buscar" placeholder="Buscar por ID, usuario, correo o celular" autocomplete="off"></div>' +
     '<div class="adm-all"><input id="adm-ref" placeholder="Referencia del recibo (RT…)" autocomplete="off"><button class="btn small gold" id="adm-ref-btn">Verificar</button></div>' +
@@ -1409,12 +1559,14 @@ function abrirAdmin(){
   openModal(w);
   $('adm-x').onclick = closeModal;
   $('adm-salir').onclick = () => { isAdmin = false; closeModal(); toast('Sesión de admin cerrada'); };
+  $('adm-seg').onclick = abrirSeguimiento;
   $('adm-todos-btn').onclick = async () => {
     const m = Math.floor(+$('adm-todos').value);
     if (!(m > 0)){ toast('Monto inválido', 'bad'); return; }
     try {
       const d = await DB.all(); const ks = admEntradas(d);
       await Promise.all(ks.map(k => DB.incr(k, m)));
+      await Promise.all(ks.map(k => Aud.regDirecto(k, 'adm', m, (d[k].saldo || 0) + m)));
       toast('Se dieron ' + fmt(m) + ' a ' + ks.length + ' jugador(es)', 'ok');
     } catch(e){ toast('No se pudo completar', 'bad'); }
     refreshAdmin();
@@ -1482,22 +1634,114 @@ async function onAdminClick(e){
     return;
   }
   try {
-    if (act === 'del'){ await DB.del(k); toast('Cuenta eliminada'); }
+    if (act === 'del'){ await DB.del(k); Aud.alerta('cuenta_eliminada', { cuenta: u.nombre }); toast('Cuenta eliminada'); }
     else if (act === 'pin'){
       if (raw.length < 4 || raw.length > 64){ toast('Escribe en el campo la contraseña nueva (mínimo 4 caracteres)', 'bad'); return; }
       const v = subtleOK() ? 2 : 1;
       await DB.patch(k, { pin: await hashClave(k, raw, v), v }); inp.value = ''; toast('Contraseña de ' + u.nombre + ' actualizada', 'ok');
     } else if (act === 'set'){
       if (raw === '' || !(+raw >= 0)){ toast('Escribe el monto', 'bad'); return; }
-      await DB.patch(k, { saldo: Math.floor(+raw) }); toast('Saldo de ' + u.nombre + ' fijado en ' + fmt(+raw), 'ok'); inp.value = '';
+      await DB.patch(k, { saldo: Math.floor(+raw) }); await Aud.regDirecto(k, 'fij', Math.floor(+raw) - (u.saldo || 0), Math.floor(+raw)); toast('Saldo de ' + u.nombre + ' fijado en ' + fmt(+raw), 'ok'); inp.value = '';
     } else {
       const amt = Math.floor(+raw);
       if (!(amt > 0)){ toast('Escribe un monto mayor a 0', 'bad'); return; }
       const d = act === 'add' ? amt : -Math.min(amt, Math.max(0, u.saldo || 0));
-      await DB.incr(k, d); toast((act === 'add' ? 'Diste ' : 'Quitaste ') + fmt(Math.abs(d)) + ' a ' + u.nombre, 'ok'); inp.value = '';
+      await DB.incr(k, d); await Aud.regDirecto(k, 'adm', d, (u.saldo || 0) + d); toast((act === 'add' ? 'Diste ' : 'Quitaste ') + fmt(Math.abs(d)) + ' a ' + u.nombre, 'ok'); inp.value = '';
     }
   } catch(err){ toast('No se pudo guardar el cambio', 'bad'); }
   refreshAdmin();
+}
+
+/* =====================================================
+   PANEL DE SEGUIMIENTO (dentro del panel de administrador)
+===================================================== */
+const SG_JUEGOS = { avion:'✈️ Avión', pollo:'🐔 Pollito', ruleta:'🎡 Ruleta', spin:'🎯 Spin', cartas:'🃏 Local vs Visitante', dulce:'🍭 Dulce Bonanza', minas:'💣 Minas', plinko:'🔻 Plinko', blackjack:'♠️ Blackjack', otro:'Otro' };
+const sgJ = j => SG_JUEGOS[j] || esc(j || '—');
+const sgM = n => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
+const sgC = n => n > 0 ? 'sg-ok' : n < 0 ? 'sg-warn' : '';
+let sgUsers = {}, sgRes = { aud: {}, alertas: [] };
+async function abrirSeguimiento(){
+  const w = document.createElement('div');
+  w.innerHTML = '<div class="adm-head"><h3>📊 Seguimiento de jugadas</h3><button class="icon-btn" id="sg-x">✕</button></div>' +
+    '<div class="sg" id="sg-body">Cargando…</div>' +
+    '<div class="btnrow"><button class="btn small ghost" id="sg-back">← Panel de admin</button><button class="btn small ghost" id="sg-ref">↻ Actualizar</button></div>';
+  openModal(w);
+  $('sg-x').onclick = closeModal; $('sg-back').onclick = abrirAdmin; $('sg-ref').onclick = abrirSeguimiento;
+  $('sg-body').addEventListener('click', e => { const r = e.target.closest('[data-sg]'); if (r) sgDetalle(r.dataset.sg); const b = e.target.closest('[data-sgback]'); if (b) sgLista(); });
+  try { Aud.flush(); const [u, r] = await Promise.all([DB.all(), Aud.leerResumen()]); sgUsers = u || {}; sgRes = r; sgLista(); }
+  catch(e){ $('sg-body').textContent = 'No se pudo cargar el seguimiento. Revisa la conexión.'; }
+}
+function sgFilas(){
+  return admEntradas(sgUsers).map(k => {
+    const u = sgUsers[k], a = sgRes.aud[k] || null, esp = Aud.esperado(a), real = Math.max(0, u.saldo || 0);
+    let ap = 0, gan = 0; Object.values((a && a.g) || {}).forEach(x => { ap += x.ap || 0; gan += x.gan || 0; });
+    return { k, u, a, esp, real, dif: esp === null ? null : real - esp, ap, gan };
+  }).sort((x, y) => (Math.abs(y.dif || 0) - Math.abs(x.dif || 0)) || ((y.gan - y.ap) - (x.gan - x.ap)));
+}
+function sgLista(){
+  const fs = sgFilas(), tot = {};
+  fs.forEach(f => Object.entries((f.a && f.a.g) || {}).forEach(([j, x]) => { const t = tot[j] = tot[j] || { ap: 0, gan: 0, n: 0 }; t.ap += x.ap || 0; t.gan += x.gan || 0; t.n += x.n || 0; }));
+  let h = '<h4>Resumen por juego (todos los jugadores)</h4>';
+  const js = Object.keys(tot).sort((a, b) => (tot[b].ap - tot[b].gan) - (tot[a].ap - tot[a].gan));
+  if (!js.length) h += '<div class="empty">Aún no hay jugadas registradas.</div>';
+  else {
+    h += '<table class="sg-t"><tr><th>Juego</th><th>Rondas</th><th>Apostado</th><th>Pagado</th><th>Casa</th></tr>';
+    let A = 0, G = 0, N = 0;
+    js.forEach(j => { const t = tot[j]; A += t.ap; G += t.gan; N += t.n;
+      h += '<tr><td>' + sgJ(j) + '</td><td>' + t.n + '</td><td>' + fmt(t.ap) + '</td><td>' + fmt(t.gan) + '</td><td class="' + sgC(t.ap - t.gan) + '">' + sgM(t.ap - t.gan) + '</td></tr>'; });
+    h += '<tr><th>Total</th><th>' + N + '</th><th>' + fmt(A) + '</th><th>' + fmt(G) + '</th><th class="' + sgC(A - G) + '">' + sgM(A - G) + '</th></tr></table>';
+  }
+  const al = sgRes.alertas.slice(0, 15);
+  h += '<h4>Alertas de seguridad</h4>';
+  if (!al.length) h += '<div class="empty">Sin accesos al panel de admin registrados.</div>';
+  else h += al.map(a => '<div class="sg-al"><span class="ult">' + fechaCorta(a.t) + '</span>' +
+    (a.tp === 'admin_acceso' ? '🔓 Entró al panel de admin desde la cuenta <b>' + esc(a.por) + '</b>' :
+     a.tp === 'admin_clave_mala' ? '🚫 Clave de admin incorrecta · cuenta <b>' + esc(a.por) + '</b>' :
+     a.tp === 'cuenta_eliminada' ? '🗑 Se eliminó la cuenta <b>' + esc(a.cuenta || '') + '</b> (desde ' + esc(a.por) + ')' : esc(a.tp)) +
+    ' <small>· dispositivo ' + esc(a.disp || '—') + '</small></div>').join('');
+  h += '<h4>Jugadores</h4>';
+  if (!fs.length) h += '<div class="empty">Aún no hay jugadores.</div>';
+  h += fs.map(f => {
+    const neto = f.gan - f.ap, ajA = f.a && f.a.adm ? (f.a.adm.dado || 0) - (f.a.adm.quitado || 0) : 0;
+    const estado = f.dif === null ? '<span class="ult">Sin seguimiento aún (no ha entrado desde la actualización)</span>' :
+      f.dif !== 0 ? '<span class="sg-warn">⚠ El saldo no cuadra: ' + sgM(f.dif) + ' sin registrar</span>' : '<span class="sg-ok">✔ Saldo cuadra</span>';
+    return '<div class="urow sg-row" data-sg="' + esc(f.k) + '"><div class="uinfo"><b>' + esc(f.u.nombre) + '</b><span class="usaldo">' + fmt(f.real) + '</span></div>' +
+      '<small class="ult">' + estado + '</small>' +
+      '<small class="ult">En juegos: <b class="' + sgC(neto) + '">' + sgM(neto) + '</b> (apostó ' + fmt(f.ap) + ', cobró ' + fmt(f.gan) + ')' + (ajA ? ' · Admin: <b>' + sgM(ajA) + '</b>' : '') + '</small></div>';
+  }).join('');
+  $('sg-body').innerHTML = h;
+}
+async function sgDetalle(k){
+  const f = sgFilas().find(x => x.k === k); if (!f) return;
+  $('sg-body').innerHTML = '<div class="empty">Cargando movimientos…</div>';
+  let mv = []; try { mv = await Aud.leerMov(k); } catch(e){}
+  const a = f.a || {}, adm = a.adm || { dado: 0, quitado: 0 };
+  const fila = (t, v, c) => '<tr><td>' + t + '</td><td class="' + (c || '') + '">' + v + '</td></tr>';
+  let h = '<button class="btn xs ghost" data-sgback="1">← Lista</button><h4>' + esc(f.u.nombre) + ' · ID ' + esc(f.u.id || '—') + '</h4>';
+  if (f.esp === null) h += '<div class="empty">Este jugador aún no ha entrado desde que existe el seguimiento.</div>';
+  else {
+    h += '<table class="sg-t sg-o">' + fila('Saldo con el que empezó el seguimiento', fmt(a.base)) +
+      fila('+ Pagos recibidos en juegos', fmt(f.gan)) + fila('− Apostado en juegos', fmt(f.ap)) +
+      fila('+ Dado por el administrador', fmt(adm.dado), adm.dado ? 'sg-warn' : '') + fila('− Quitado por el administrador', fmt(adm.quitado)) +
+      (a.fij ? fila('± Saldo fijado a mano por admin', sgM(a.fij), 'sg-warn') : '') + fila('− Retiros', fmt(a.ret || 0)) +
+      '<tr><th>= Saldo esperado</th><th>' + fmt(f.esp) + '</th></tr><tr><th>Saldo real</th><th>' + fmt(f.real) + '</th></tr>' +
+      '<tr><th>Diferencia</th><th class="' + (f.dif ? 'sg-warn' : 'sg-ok') + '">' + (f.dif ? sgM(f.dif) + ' ⚠' : '0 ✔') + '</th></tr></table>';
+  }
+  const g = a.g || {}, js = Object.keys(g);
+  h += '<h4>Por juego</h4>';
+  if (!js.length) h += '<div class="empty">Sin jugadas.</div>';
+  else h += '<table class="sg-t"><tr><th>Juego</th><th>Rondas</th><th>Apostó</th><th>Cobró</th><th>Neto</th></tr>' + js.map(j => {
+    const x = g[j], n = (x.gan || 0) - (x.ap || 0);
+    return '<tr><td>' + sgJ(j) + '</td><td>' + (x.n || 0) + '</td><td>' + fmt(x.ap || 0) + '</td><td>' + fmt(x.gan || 0) + '</td><td class="' + sgC(n) + '">' + sgM(n) + '</td></tr>'; }).join('') + '</table>';
+  h += '<h4>Últimos movimientos</h4>';
+  if (!mv.length) h += '<div class="empty">Sin movimientos.</div>';
+  else h += mv.map(m => {
+    const tipo = m.tp === 'ap' ? 'Apuesta' : m.tp === 'pg' ? 'Pago' : m.tp === 'adm' ? '🛠 Admin' : m.tp === 'fij' ? '🛠 Saldo fijado' : m.tp === 'ret' ? '🏦 Retiro' : esc(m.tp);
+    const propio = (m.tp === 'adm' || m.tp === 'fij') && m.por === k;
+    return '<div class="sg-mov"><span class="ult">' + fechaCorta(m.t) + '</span><span>' + (m.g ? sgJ(m.g) + ' · ' : '') + tipo +
+      (m.por && (m.tp === 'adm' || m.tp === 'fij') ? ' <small>(hecho desde la cuenta ' + esc(m.por) + ')</small>' : '') + (propio ? ' <b class="sg-warn">⚠ desde su propia cuenta</b>' : '') +
+      '</span><b class="' + sgC(m.d) + '">' + sgM(m.d) + '</b></div>'; }).join('');
+  $('sg-body').innerHTML = h;
 }
 
 /* =====================================================
@@ -1639,7 +1883,7 @@ function crApostar(){
   const monto = leerApuesta('c-monto'); if (monto === null) return;
   if (monto < CR_MIN_BET){ toast('La apuesta mínima en el Avión es ' + fmt(CR_MIN_BET), 'bad'); return; }
   if (monto > CR_MAX_BET){ toast('La apuesta máxima en el Avión es ' + fmt(CR_MAX_BET), 'bad'); return; }
-  cr.bet = monto; cambiarSaldo(-monto); Sfx.play('chip', 'avion');
+  cr.bet = monto; cambiarSaldo(-monto, 'avion'); Sfx.play('chip', 'avion');
   $('c-msg').innerHTML = '<span class="ok">Apuesta de ' + fmt(monto) + ' lista ✔</span>';
   crUI();
 }
@@ -1648,7 +1892,7 @@ function crRetirar(auto){
   const m = cr.m, pago = Math.round(cr.bet * m);
   cr.cobrado = true; cr.cobM = m; cr.cobT = cr.t;
   Sfx.stopEngine();
-  cambiarSaldo(pago);
+  cambiarSaldo(pago, 'avion');
   $('c-msg').innerHTML = '<span class="ok">✅ Retiraste en ' + m.toFixed(2) + 'x · +' + fmt(pago - cr.bet) + '</span>';
   Fx.win({ amount: pago, bet: cr.bet, anchor: cv, scale: .4, force: true, sub: (auto === true ? '¡Tope ×' + CR_MAX + ' alcanzado!' : 'Retiraste en ' + m.toFixed(2) + 'x') + ' · +' + fmt(pago - cr.bet) });
   crUI();
@@ -2055,7 +2299,7 @@ function polloIniciar(){
   if (po.activo) return;
   const monto = leerApuesta('p-monto'); if (monto === null) return;
   if (monto > POLLO_MAX_BET){ toast('La apuesta máxima en el Pollito es ' + fmt(POLLO_MAX_BET) + ' por partida', 'bad'); return; }
-  cambiarSaldo(-monto); Sfx.play('chip', 'pollo');
+  cambiarSaldo(-monto, 'pollo'); Sfx.play('chip', 'pollo');
   po = { activo:true, fase:'listo', bet:monto, mult:1, pasos:0, dif:po.dif, surv:true, target:0 };
   P.row = 0; P.hop = null; P.dead = false; P.parts = []; P.shake = 0;
   $('p-msg').textContent = ''; polloUI();
@@ -2070,7 +2314,7 @@ function polloAvanzar(){
 function polloCobrar(auto){
   if (!po.activo) return;
   if (!auto && (po.fase !== 'listo' || po.pasos < 1)) return;
-  const pago = Math.round(po.bet * po.mult); cambiarSaldo(pago);
+  const pago = Math.round(po.bet * po.mult); cambiarSaldo(pago, 'pollo');
   Sfx.winBy(po.mult, 'pollo');
   po.activo = false; po.fase = 'fin';
   $('p-msg').innerHTML = '<span class="ok">' + (auto ? '🏁 ¡Llegaste al otro lado! ' : '') + 'Cobraste ' + fmt(pago) + ' (ganancia ' + fmt(pago - po.bet) + ')</span>';
@@ -2226,7 +2470,7 @@ function rulGirar(){
   const total = rTotal();
   if (!total){ toast('Pon al menos una ficha en la mesa', 'bad'); return; }
   if (total > getSaldo()){ toast('Saldo insuficiente. Quita algunas fichas.', 'bad'); return; }
-  cambiarSaldo(-total);
+  cambiarSaldo(-total, 'ruleta');
   rulGirando = true; rMarcasOff(); rUI();
   Sfx.play('rulSpin', 'ruleta');
   $('r-res').textContent = '…'; $('r-msg').textContent = 'Girando...';
@@ -2250,7 +2494,7 @@ function rulGirar(){
       }
     });
     const nb = document.querySelector('#ruleta .bt[data-k="n' + res + '"]'); if (nb) nb.classList.add('salio');
-    if (pagoTot > 0) cambiarSaldo(pagoTot);
+    if (pagoTot > 0) cambiarSaldo(pagoTot, 'ruleta');
     const neto = pagoTot - total; let msg;
     if (neto > 0) Sfx.winBy(pagoTot / total, 'ruleta'); else if (pagoTot > 0 && neto === 0) Sfx.play('coin', 'ruleta'); else Sfx.play('lose', 'ruleta', pagoTot > 0);
     if (neto > 0) msg = '<span class="ok">¡Ganaste ' + fmt(neto) + '!</span>';
@@ -2344,7 +2588,7 @@ function spinElegir(){          // sorteo ponderado: cada casilla pesa según su
 function spinGirar(){
   if (spinGirando) return;
   const monto = leerApuesta('s-monto'); if (monto === null) return;
-  cambiarSaldo(-monto);
+  cambiarSaldo(-monto, 'spin');
   Sfx.play('spinWheel', 'spin');
   spinGirando = true; $('s-girar').disabled = true; bloquearApuesta('s-monto', true);
   $('s-res').textContent = '…'; $('s-msg').textContent = 'Girando...';
@@ -2355,7 +2599,7 @@ function spinGirar(){
   $('s-canvas').style.transform = 'rotate(' + sRot + 'deg)';
   setTimeout(() => {
     const k = SPIN_CASILLAS[ci], pago = Math.round(monto * k.m);
-    if (pago > 0) cambiarSaldo(pago);
+    if (pago > 0) cambiarSaldo(pago, 'spin');
     if (k.m > 1) Sfx.winBy(k.m, 'spin'); else if (k.m === 1) Sfx.play('coin', 'spin'); else Sfx.play('lose', 'spin', k.m > 0);
     const cls = k.m > 1 ? 'ok' : k.m < 1 ? 'bad' : '';
     $('s-res').innerHTML = '<span class="' + cls + '">' + fmtM(k.m) + '</span>';
@@ -2419,7 +2663,7 @@ function kRepartir(){
   const monto = kTotal(), lado = kLado;
   if (monto < MIN_BET){ toast('La apuesta mínima es ' + fmt(MIN_BET), 'bad'); return; }
   if (monto > getSaldo()){ toast('Saldo insuficiente. Pídele más al administrador.', 'bad'); return; }
-  cambiarSaldo(-monto);
+  cambiarSaldo(-monto, 'cartas');
   Sfx.play('deal', 'cartas');
   kJugando = true; const ronda = ++kRonda;
   // dos cartas distintas de una baraja de 52
@@ -2444,7 +2688,7 @@ function kRepartir(){
     if (res === 'empate'){ $('k-empate').classList.add('gana'); }
     else { $('k-' + res).classList.add('gana'); $('k-' + (res === 'local' ? 'visitante' : 'local')).classList.add('pierde'); $('k-empate').classList.add('pierde'); }
     if (res === lado){
-      const pago = monto * K_PAGA[res]; cambiarSaldo(pago);
+      const pago = monto * K_PAGA[res]; cambiarSaldo(pago, 'cartas');
       Sfx.winBy(res === 'empate' ? 5 : 2, 'cartas');
       msg = '<span class="ok">' + (res === 'empate' ? '¡Empate! Pagó ×3. ' : '¡Ganó ' + kNombre(res) + '! ') + 'Ganaste ' + fmt(pago - monto) + '</span>';
     } else {
@@ -2721,7 +2965,7 @@ function swLeer(){
   if (m > SW_MAX_BET){ toast('La apuesta máxima en este juego es ' + fmt(SW_MAX_BET), 'bad'); return null; }
   return m;
 }
-function swCobrar(){ const p = swPend; swPend = 0; if (p > 0) cambiarSaldo(p); return p; }
+function swCobrar(){ const p = swPend; swPend = 0; if (p > 0) cambiarSaldo(p, 'dulce'); return p; }
 
 // Anima las cascadas de una tirada
 async function swAnimar(r, monto, g){
@@ -2809,7 +3053,7 @@ function swGirar(){
   const monto = swLeer(); if (monto === null) return;
   swEjecutar(async g => {
     $('sw-msg').textContent = ''; swMonto = monto;
-    cambiarSaldo(-monto); Sfx.play('chip', 'dulce');
+    cambiarSaldo(-monto, 'dulce'); Sfx.play('chip', 'dulce');
     const r = SWE.baseTirada(true);
     swPend = Math.round(monto * r.pay);
     if (r.trigger){ swBonoSt = SWE.bonoNuevo(); }
@@ -2841,7 +3085,7 @@ function swComprar(){
     const ch = await swOv('Comprar bono', 'Pagas <b>' + fmt(costo) + '</b> (100× tu apuesta de ' + fmt(monto) + ') y empiezas directo con <b>' + SWE.CFG.SPINS + '</b> tiradas gratis y bombas multiplicadoras.', ['Comprar', 'Cancelar'], g);
     if (ch !== 0) return;
     if (costo > getSaldo()){ toast('Saldo insuficiente', 'bad'); return; }
-    swMonto = monto; cambiarSaldo(-costo);
+    swMonto = monto; cambiarSaldo(-costo, 'dulce');
     swBonoSt = SWE.bonoNuevo();
     await Fx.buy({ parent: $('sw-wrap'), cost: costo, turbo: swTurbo });
     await swSleep(40, g);
@@ -2856,7 +3100,7 @@ function swFlush(){
     const st = swBonoSt; swBonoSt = null;
     while (st.left > 0){ const r = SWE.bonoTirada(st, false); extra += Math.round(swMonto * r.pay); }
   }
-  if (extra > 0) cambiarSaldo(extra);
+  if (extra > 0) cambiarSaldo(extra, 'dulce');
 }
 window.addEventListener('pagehide', swFlush);
 function swReset(){
@@ -3006,7 +3250,7 @@ function mnApostar(){
   const monto = leerApuesta('mn-monto'); if (monto === null) return;
   if (monto > MN_MAX_BET){ toast('La apuesta máxima en Minas es ' + fmt(MN_MAX_BET), 'bad'); return; }
   const N = mnSize * mnSize;
-  cambiarSaldo(-monto); Sfx.play('chip', 'minas');
+  cambiarSaldo(-monto, 'minas'); Sfx.play('chip', 'minas');
   mnBuild();
   const semilla = mnNuevaSemilla();
   mn = { bet: monto, N, m: mnMinas, minas: mnSembrar(N, mnMinas, semilla), abiertas: new Set(), d: 0, playing: true, seed: semilla, hash: '', fin: false };
@@ -3034,7 +3278,7 @@ function mnElegir(i){
 function mnFin(gano){
   mn.playing = false; mn.fin = true;
   const x = mnTabla[mn.d] || 1, pago = gano ? Math.floor(mn.bet * x) : 0;
-  if (pago > 0) cambiarSaldo(pago);
+  if (pago > 0) cambiarSaldo(pago, 'minas');
   if (gano) Sfx.winBy(x, 'minas'); else { Sfx.play('boom', 'minas'); setTimeout(() => Sfx.play('lose', 'minas'), 450); }
   for (let i = 0; i < mn.N; i++) if (!mn.abiertas.has(i)) mnRevelar(i, mn.minas.has(i), true);
   if (gano) $('mn-msg').innerHTML = '<span class="ok">¡Cobraste ' + fmt(pago) + '! (' + mnX(x) + ')</span>';
@@ -3052,7 +3296,7 @@ function mnAzar(){
 }
 function mnFlush(){                  // si cierran la página en plena ronda: se cobra lo acumulado (o se devuelve la apuesta)
   if (!session || !mn || !mn.playing) return;
-  mn.playing = false; cambiarSaldo(mn.d > 0 ? Math.floor(mn.bet * mnTabla[mn.d]) : mn.bet);
+  mn.playing = false; cambiarSaldo(mn.d > 0 ? Math.floor(mn.bet * mnTabla[mn.d]) : mn.bet, 'minas');
 }
 window.addEventListener('pagehide', mnFlush);
 function mnReset(){
@@ -3160,7 +3404,7 @@ async function bjRepartir(){
   const monto = leerApuesta('bj-monto'); if (monto === null) return;
   if (monto < BJ_MIN_BET){ toast('La apuesta mínima en Blackjack es ' + fmt(BJ_MIN_BET), 'bad'); return; }
   if (monto > BJ_MAX_BET){ toast('La apuesta máxima en Blackjack es ' + fmt(BJ_MAX_BET), 'bad'); return; }
-  cambiarSaldo(-monto); Sfx.play('chip', 'blackjack');
+  cambiarSaldo(-monto, 'blackjack'); Sfx.play('chip', 'blackjack');
   if (bjShoe.length < 78) bjNewShoe();            // se baraja de nuevo al quedar poco mazo
   const g = ++bjGen;
   $('bj-d').innerHTML = ''; $('bj-msg').textContent = '';
@@ -3214,7 +3458,7 @@ function bjDoblar(){
   if (!bj || bj.fase !== 'jugando') return;
   const h = bj.hands[bj.i];
   if (h.c.length !== 2 || h.doblo || getSaldo() < h.bet) return;
-  cambiarSaldo(-h.bet); h.bet *= 2; h.doblo = true; Sfx.play('chip', 'blackjack');
+  cambiarSaldo(-h.bet, 'blackjack'); h.bet *= 2; h.doblo = true; Sfx.play('chip', 'blackjack');
   bjAddP(bj.i, bjDraw()); h.done = true; bj.fase = 'reparto'; bjUI(); bjAvanza();
 }
 function bjDividir(){
@@ -3222,7 +3466,7 @@ function bjDividir(){
   const h = bj.hands[bj.i];
   if (!bjPuedeDividir(h)) return;
   const g = bjGen, k = bj.i, ases = h.c[0].r === 0;
-  cambiarSaldo(-h.bet); Sfx.play('chip', 'blackjack');
+  cambiarSaldo(-h.bet, 'blackjack'); Sfx.play('chip', 'blackjack');
   bj.hands.splice(k + 1, 0, { c: [h.c.pop()], bet: h.bet, doblo: false, done: false });
   bj.fase = 'reparto'; bjRenderP(); bjUI();
   $('bj-msg').textContent = 'Dividiste: cada mano recibe una carta.';
@@ -3250,7 +3494,7 @@ function bjCerrar(items){
   bj.fase = 'fin'; bjReveal();
   let pago = 0, apostado = 0;
   items.forEach(it => { apostado += it.bet; pago += it.res === 'bj' ? Math.floor(it.bet * 2.5) : it.res === 'win' ? it.bet * 2 : it.res === 'push' ? it.bet : 0; });
-  if (pago > 0) cambiarSaldo(pago);
+  if (pago > 0) cambiarSaldo(pago, 'blackjack');
   const neto = pago - apostado, natural = items.length === 1 && items[0].res === 'bj';
   let msg;
   if (items.length === 1){
@@ -3275,7 +3519,7 @@ function bjCerrar(items){
 }
 function bjFlush(){                  // si cierran la página en plena mano: se devuelven las apuestas
   if (!session || !bj || bj.fase === 'fin') return;
-  const t = bjTotApostado(); bj.fase = 'fin'; cambiarSaldo(t);
+  const t = bjTotApostado(); bj.fase = 'fin'; cambiarSaldo(t, 'blackjack');
 }
 window.addEventListener('pagehide', bjFlush);
 function bjReset(){
@@ -3431,7 +3675,7 @@ function pkTick(now){
 function pkStart(){ if (!pkRaf){ pkLast = performance.now(); pkRaf = requestAnimationFrame(pkTick); } }
 
 function pkLand(b){
-  if (b.pay > 0){ cambiarSaldo(b.pay); }
+  if (b.pay > 0){ cambiarSaldo(b.pay, 'plinko'); }
   if (b.mult >= 2) Sfx.winBy(b.mult, 'plinko'); else if (b.mult >= 1) Sfx.play('coin', 'plinko'); else Sfx.play('drop', 'plinko');
   pkPend = Math.max(0, pkPend - b.pay);
   pkSlotFx[b.k] = 1;
@@ -3446,7 +3690,7 @@ function pkSoltar(){
   const monto = leerApuesta('pk-monto'); if (monto === null) return false;
   if (monto > PK_MAX_BET){ toast('La apuesta máxima en Plinko es ' + fmt(PK_MAX_BET), 'bad'); return false; }
   if (pkBalls.length >= PK_MAX_BALLS){ toast('Espera a que caigan algunas bolas'); return false; }
-  cambiarSaldo(-monto); Sfx.play('plinkoDrop', 'plinko');
+  cambiarSaldo(-monto, 'plinko'); Sfx.play('plinkoDrop', 'plinko');
   const n = pkRows, nodes = [{ gx: 0, row: -1 }]; let k = 0;
   for (let i = 0; i < n; i++){ nodes.push({ gx: k - i / 2, row: i }); k += swRand() < 0.5 ? 0 : 1; }
   nodes.push({ gx: k - n / 2, row: n });
@@ -3495,7 +3739,7 @@ function pkInfo(){
 }
 function pkFlush(){                  // si cierran la página con bolas en el aire, se acreditan sus premios
   if (!session) return;
-  const p = pkPend; pkPend = 0; pkBalls = []; if (p > 0) cambiarSaldo(p);
+  const p = pkPend; pkPend = 0; pkBalls = []; if (p > 0) cambiarSaldo(p, 'plinko');
 }
 window.addEventListener('pagehide', pkFlush);
 function pkReset(){
@@ -4850,6 +5094,7 @@ async function rtSiguiente(){
                   correo, cel, creado: Date.now() };
     const nuevo = saldo - monto;
     await DB.patch(k, { saldo: nuevo, retiros: [...(u.retiros || []), mov].slice(-50) });
+    await Aud.regDirecto(k, 'ret', -monto, nuevo);
     if (session && session.k === k){ S.saldo = nuevo; S.ver++; pintarSaldo(true); }
 
     rtMostrarRecibo(Object.assign({ cuenta: u.nombre }, mov));
